@@ -6,7 +6,7 @@ version: "4.0"
 
 # Author Praxity courses
 
-A course folder holds `course.yaml` (lesson order, shared design and cast) and one grammar-4 `.prax` file per lesson. Grammar 3 needs conversion, which this pack doesn't include; stop and tell the person. `praxity` below is Studio's CLI; through Rubato it is `~/.praxity/bin/praxity`.
+A course folder holds `course.yaml` (lesson order, shared design and cast) and one grammar-4 `.prax` file per lesson. Studio doesn't read grammar 3; stop and tell the person to use the version of Studio the course was made with. `praxity` below is Studio's CLI; through Rubato it is `~/.praxity/bin/praxity`.
 
 For a new course from a brief or a training problem, start with Rubato's [`composer` skill](https://github.com/Praxity/rubato/blob/main/skills/composer/SKILL.md). It owns the behaviour, barriers, pattern selection and outline, then hands source writing to this skill.
 
@@ -79,7 +79,7 @@ Each row links to a complete grammar-4 lesson. Media paths are placeholders; add
 | `self-check` | Compare a written answer with criteria and a model. | [self-check/en.prax](examples/self-check/en.prax) |
 | `rating` | Ask learners to select a value on a labelled scale. | [patterns/assessment-variants.prax](examples/patterns/assessment-variants.prax) |
 | `matrix` | Ask several questions that share one rating scale. | [patterns/matrix-likert.prax](examples/patterns/matrix-likert.prax) |
-| `hotspot` | Ask learners to select a region of an image. | [patterns/hotspot-regions.prax](examples/patterns/hotspot-regions.prax) |
+| `hotspot` | Ask learners to select one or more regions of an image. | [patterns/hotspot-regions.prax](examples/patterns/hotspot-regions.prax) |
 | `group` | Submit related assessment questions together. | [patterns/assessment-choice.prax](examples/patterns/assessment-choice.prax) |
 | `checklist` | Let learners check off tasks. | [full-featured.prax](examples/full-featured.prax) |
 | `signature` | Collect a drawn or typed acknowledgement. | [patterns/multicol-signature.prax](examples/patterns/multicol-signature.prax) |
@@ -95,6 +95,8 @@ French versions: [self-check](examples/self-check/fr.prax), [retrieval-sheet](ex
 
 Run `praxity identity init <course>` before every export and before opening Studio. It records IDs for new or hand-written blocks and keeps existing ones. A rerun with nothing new changes nothing.
 
+To insert or reorder lessons, change the `lessons` list in `course.yaml` and leave the file names alone. Renaming or renumbering lesson files can make init refuse. To remove a lesson from a published course, take it off the list and keep its file. Change page titles with `praxity edit <course> setPageTitle --at '<page address>' --arg 'title=<new title>'`, one command per title, not in the file. `praxity inspect <course> --blocks` lists the addresses. If a title was already changed in the file, put the old one back before you run the command. See [the CLI reference](cli.md#insert-reorder-or-remove-lessons).
+
 - `ok: true`: continue.
 - A source error names a lesson file and line. Fix it and run init again.
 - Any other refusal, including pending identity: stop. Don't export or open Studio. Show the person what init reported and ask how to proceed. Never edit or delete `.praxity/` to get past it.
@@ -108,4 +110,4 @@ praxity identity init ./course
 praxity export ./course --format html --output ./course-html.zip
 ```
 
-Formats are `html`, `scorm-1.2`, `scorm-2004` (ZIP output) and `pdf`. The output's folder must exist. Read the JSON result: a PDF lists `diagnostics` to review, and SCORM 1.2 reports `scorm12Storage.atRisk`. Fix problems in the source or `course.yaml` and export again; never patch exported files. For example, set `courseHomeUrl` in `course.yaml` to change where "Back to the course" goes. Export blocks critical accessibility issues; pass `--allow-critical-a11y-issues` only when the person asks for it. [CLI reference](cli.md#export-a-course).
+Formats are `html`, `scorm-1.2`, `scorm-2004`, `runtime` (ZIP output) and `pdf`. `runtime` is for a host that signs learners in; its `course.json` holds the answer key and must stay private. The output's folder must exist. Read the JSON result: a PDF lists `diagnostics` to review, and SCORM 1.2 reports `scorm12Storage.atRisk`. Fix problems in the source or `course.yaml` and export again; never patch exported files. For example, set `courseHomeUrl` in `course.yaml` to change where "Back to the course" goes. Export blocks critical accessibility issues; pass `--allow-critical-a11y-issues` only when the person asks for it. [CLI reference](cli.md#export-a-course).

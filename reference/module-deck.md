@@ -42,7 +42,7 @@ Narration pauses after the final segment of a slide marked `deckStop`. Questions
 
 Each contiguous lesson compiles to one document. Stable page URLs remain aliases to module fragments. Slides, history, reading seeks and module controls share the authored ordering and assessment gate rules. The narration reading text is available without generated audio. Recognized nonspoken Soniox delivery cues are omitted from this text, while human sound captions remain. Studio retains the original script for generation and recording freshness. The content keeps the native Praxity layout and authored width/spacing. The optional outline sidebar sits on the left and the optional current-slide transcript sidebar on the right, outside the content area. With the default Compact preset, both start closed and share sidebar styling. Authors can choose the initially open panel through `design.deck` on wide layouts. Fresh visits below the replacing-layout cutoff start with the full lesson visible and both panels closed. The learner's explicit saved panel choice takes precedence over authored settings and this fresh-visit default when browser storage is available. A saved open panel receives focus at its heading when it replaces the lesson; wide arrival keeps focus in place. At 950px wide and 36rem tall or larger, one open panel takes a side column of up to 374px, its normal 22rem width. This leaves at least 576px for the slide area, including its margins, even with Larger text. A 960px popup therefore shows the panel beside the slide. The outline and transcript remain mutually exclusive. Below either cutoff, an open panel replaces the slide area while playback and navigation remain available. On wide screens the reading panel scrolls independently. Closing the panel returns to the slide and restores focus to its toggle. The slide scrollport spans the available width, including the margins around the authored content. Timing data may drive seeking and highlighting, but timestamps are not displayed in the transcript. The reading panel shows only the current slide. It updates with navigation and narration auto-advance; inactive slide scripts are excluded from keyboard and screen-reader navigation. No separate captions interface is added in this mode.
 
-Module playback does not support logic, variables, conditional content, branching action buttons, private gated responses, pass gates on manually reviewed responses or required non-assessment activities. Studio reports these instead of silently changing how they behave. Block identities must be unique in the sidecars and each lesson's pages must be contiguous.
+Module playback does not support logic, variables, conditional content, branching action buttons, private gated responses, pass gates on manually reviewed responses or required non-assessment activities. Studio reports these instead of silently changing how they behave. When a course has variables, rules or conditions, the message names every variable and page to change. To keep them, remove `moduleDeck` from `course.yaml`; the course is then published as pages. In HTML and SCORM exports, an undeclared variable in text, such as `{{score}}`, only brings a warning: guided slides have no value to show for it. Block identities must be unique in the sidecars and each lesson's pages must be contiguous.
 
 ## Longer assessments and surveys
 
@@ -128,12 +128,15 @@ command. Cards never start turning on load or loop. See [cards](blocks-container
 Transcript text remains selectable, with quiet block-level seek actions only for recorded
 segments. Production narration is not required for reading.
 
+The Transcript panel shows a glossary term as the term alone, without its brackets or
+definition. Stored narration scripts keep the authored text.
+
 The footer's Play button starts the first recorded target at or after the current
 position on the slide, skipping unrecorded blocks, and changes to Pause while
 playing. Opening slides use this same control on desktop, tablet, and mobile.
 Slides without recordings hide the timeline and show the unavailable playback
 control labelled "No narration on this slide". Module completion
-hides playback, keeps Review module in the content, and uses the footer's Next
+hides playback, keeps Review slides in the content, and uses the footer's Next
 button to continue.
 
 An authored `---` divider stays inside the current slide and introduces no playback
@@ -147,11 +150,18 @@ On narrow layouts, headings remain available in ordinary content order.
 
 Slide changes start the content and transcript at the top; same-slide transcript seeks do
 not reset content scrolling. Arrow-key navigation respects the authored keyboard
-setting and leaves form controls and arrow-key widgets alone. Space toggles narration playback when focus is outside interactive controls and the current segment has audio; it does not replace native button or form keyboard behavior. In a mixed narrated module, an intentionally unnarrated slide shows a headphones-off control in the playback position. It remains keyboard-focusable, exposes its unavailable state, and explains “No narration on this slide” on hover or focus. Missing or failed recordings are not treated as intentional silence. Automatic advancement
+setting and leaves form controls and arrow-key widgets alone. In a focused table, code block or equation, Left and Right scroll the content instead of changing the slide. Space toggles narration playback when focus is outside interactive controls and the current segment has audio; it does not replace native button or form keyboard behavior. In a mixed narrated module, an intentionally unnarrated slide shows a headphones-off control in the playback position. It remains keyboard-focusable, exposes its unavailable state, and explains “No narration on this slide” on hover or focus. Missing or failed recordings are not treated as intentional silence. Automatic advancement
 waits when focus is within the outgoing slide.
 
+The accessible names and tooltips of Previous and Next start with the word on the button and
+add the title of the slide they open, for example "Next: Practice".
+
 At a module boundary, the same Previous and Next arrow buttons move to the adjacent
-module. Their labels and tooltips change to Previous module or Next module. Left
+module. Their accessible names and tooltips name that module by its title, for example
+"Next: Module two" or "Previous: Module one". The visible label reads Previous or Next,
+with the module title under it on wide screens. On the last slide, Next reads Finish and
+its accessible name adds the module title, for example "Finish: Module one"; the
+completion heading also names the module. Left
 and right arrow keys do the same when keyboard navigation is enabled. Previous is
 disabled at the start of the course; Next is disabled at its end. Assessment gates
 still apply. Automatic narration stops at each module boundary, and the new module
@@ -184,24 +194,12 @@ this policy does not change the authored grammar or saved-state schema.
 
 ## Studio presentation metadata
 
-Studio's Design panel places Presentation above Theme. Course format offers Pages
-and Guided slides and saves the choice as `moduleDeck` in `course.yaml`.
-Edit settings for selects Course defaults or This module. Course defaults save
-under `design` in `course.yaml`; This module writes lesson-level overrides.
-Existing module overrides take precedence over course defaults.
-Changing format applies its presentation defaults at course level and preserves
-module overrides. Changing an option retains the format name with a Modified
-indicator. Reset defaults restores the selected scope's presentation defaults
-without changing its theme, assessment gates, or narration follow/auto-advance
-preferences.
+To choose Pages or Guided slides, set `moduleDeck` in `course.yaml`. Set the options below under
+`design.deck` in `course.yaml`, or in one lesson's frontmatter to override the course for that lesson.
 
-Selecting Guided slides opens the transcript initially on wide layouts, includes links to other
-modules, and shows the course/module header. The Include links to other modules switch maps to
-`deck.outlineDetail`. Selecting Pages opens the course outline initially and shows
-the header; Show page sections enables `navFloatingToc` for long pages. Pages
-always retains links to other modules. Turning off Show outline sidebar when module starts
-keeps an outline menu available. Glossary page is also in Presentation. Previously authored navigation values remain
-readable, but the panel offers only these two presentation families.
+`deck.outlineDetail` controls whether Guided slides include links to other modules. In a Pages
+course, `navArchetype: steps` gives one page per step, and `navFloatingToc` adds page sections for
+long pages. Pages always keep links to other modules.
 
 Studio-specific YAML options and authoring steps are documented in
 [Studio Help: Edit YAML settings](https://praxity.io/en/help/studio/yaml-settings).

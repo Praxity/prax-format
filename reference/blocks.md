@@ -18,9 +18,36 @@ its `itemDefinition`, and `childDefinitions` holds other child-only types.
 A child definition is permitted only where its parent lists it in `allowedChildren`;
 `back` is allowed only in a cards item, at most once.
 
+## Blocks inside other blocks
+
+Studio refuses blocks and text that a block can't publish, with an error at the
+line.
+
+- Items of accordion, tabs, sequence, cards, comparison and columns can hold any
+  block. So can the back of a card and a float on the page.
+- A text, note or quote holds paragraphs, lists, headings, images, code, math,
+  tables and dividers. It can also hold a text or float block with the same kind
+  of content. Put a checklist, a question or any other block before or after it.
+  Images there need alt text or `decorative`, as everywhere, but their other
+  settings have no effect. A `table` block there can hold only the table: no
+  title, caption or other named part, and no `chart`. Its other settings have no
+  effect.
+- Checklist, table, stats, dialogue, video, audio and embed hold only the lines
+  their sections describe. Put introductory text before the block.
+- [Groups](blocks-assessments.md#group) and
+  [free-response questions](blocks-assessments.md#free-response) have their own
+  rules.
+
+In blocks.json, `allowedBlocks` lists the blocks that a definition can hold. When
+`allowedChildren` includes `block` and there is no `allowedBlocks`, any block fits.
+
+Write a part's colon directly after its name: `caption:`, not `caption :`. In a
+block that holds no loose text, a space before the colon is an error, because the
+line would not be published. Elsewhere it's a warning and the line stays text.
+
 ## Shared block settings
 
-These settings apply to blocks, images, headings, dividers, items and back faces when their reference section links here. Page and rule settings are listed separately. Keys are case-sensitive. Boolean keys can stand alone for true.
+These settings apply to blocks, images, headings, dividers, items and back faces when their reference section links here. Page and rule settings are listed separately. Keys are case-sensitive. Boolean keys can stand alone for true. Items and back faces don't take `hide` or `visible`; see [Hide part of a block](#hide-part-of-a-block).
 
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
@@ -30,6 +57,14 @@ These settings apply to blocks, images, headings, dividers, items and back faces
 | `visible` | string | Omitted | Visibility condition. Quote expressions containing spaces. |
 | `entrance` | `none`, `fade`, `slide`, `scale` | `none` | Entrance animation. |
 | `level` | integer, at least 1, at most 6 | Omitted | Heading level override. |
+
+In HTML and SCORM courses, hiding a heading hides its section: everything up to the next heading of the same or a higher level. Hiding an accordion, tabs, sequence, cards, comparison or columns block hides it with its title, and nothing else. This is true for `hide`, `visible` and rules.
+
+### Hide part of a block
+
+`hide`, `visible` and rules that show or hide a name work on whole blocks, not on one item of an accordion, tabs, sequence, cards, comparison, columns or categorize block, or on a card's back face. Learners would see the item, so an HTML or SCORM export refuses all three with `item-visibility`. The error gives the line. Put the setting on a block inside the item, or on the whole block. For a rule, name one of those instead.
+
+A PDF export leaves out an item that has `hide`, except in categorize, and prints a back face that has it. It doesn't support `visible` or rules. `praxity inspect` checks a course as a web course, so it refuses `hide` on an item even if you only export a PDF.
 
 ## Safe links and media URLs
 
@@ -56,6 +91,8 @@ These settings and parts apply to choice, match, order, categorize, fill-blank, 
 | `incorrect:` | Feedback after an incorrect answer. |
 | `feedback:` | General question feedback when no result-specific or option feedback applies. |
 
+Text between the question and its answers can hold paragraphs, `$$` math and code fences in choice, match, order, categorize, rating, matrix and hotspot questions. Code keeps its line breaks and long lines wrap; it has no line numbers, colours or Copy button. Choice, match, order and categorize also accept images, and order and rating accept bulleted lists. A fill-blank body and a free-response description have their own rules in their sections.
+
 Question parts precede response entries. See [choice feedback](blocks-assessments.md#choice) for option feedback and precedence. Omitted booleans without a schema default retain the renderer's default; omission does not always mean false.
 
 For choice, an invalid `attempts` setting, including `2.5` or the string `'2'`,
@@ -67,7 +104,9 @@ drafts return a refusal. The numeric value `2` remains valid. Other grammar
 diagnostics keep their existing admission policy.
 
 After an individual Check, the feedback describes the focused Try again or
-Continue action. Once the feedback reveal finishes, the feedback and focused
+Continue action. When a choice question allows several answers, that description
+gives each ticked option's name, mark and feedback, then the feedback for the
+whole question. Once the feedback reveal finishes, the feedback and focused
 action scroll into view using the nearest edge, clear of sticky navigation bars.
 Choice feedback beside selected options starts with the first selected option.
 If the feedback and action cannot fit together, the focused action takes priority.

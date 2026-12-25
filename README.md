@@ -12,7 +12,7 @@ lang: en
 
 Every worker deserves to go home safe.
 
-::: note Check your gear {tone=warning icon=alert-triangle}
+::: note Check your gear {tone=warning}
 Inspect your hard hat before each shift.
 :::
 
@@ -34,6 +34,6 @@ For a multi-file course, define lesson order and shared speakers in [course.yaml
 
 Example media paths are placeholders. Add those assets before exporting a copied example.
 
-Grammar 4 replaces grammar 3 without backward compatibility. Convert older files with the converter before opening them in a grammar-4 host. Exported packages keep their existing format. Source contains no machine IDs; [identity sidecars](reference/content-identity.md) keep learner state and attachments tied to content.
+Grammar 4 replaces grammar 3 without backward compatibility. To open or export a grammar 3 course, use the version of Studio it was made with. Exported packages keep their existing format. Source contains no machine IDs; [identity sidecars](reference/content-identity.md) keep learner state and attachments tied to content.
 
-This is an unreleased snapshot of [`docs/prax-format/` in Studio at `1f67022f604b40ae5be0d2d0205a4fa7cf86f81f`](https://github.com/Praxity/studio/tree/1f67022f604b40ae5be0d2d0205a4fa7cf86f81f/docs/prax-format), including the merged corrections in [Studio PR #113](https://github.com/Praxity/studio/pull/113). Studio owns the source; edit the reference there. Studio's mirror excludes its generator scripts. This README adds snapshot provenance; all other mirrored files match that commit byte for byte. The Studio CLI ships the reference pages and skill files.
+This folder is the format's source. Releases mirror its committed files to [Praxity/prax-format](https://github.com/Praxity/prax-format). The Studio CLI ships these same reference pages and skill files.

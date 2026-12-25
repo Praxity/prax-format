@@ -6,7 +6,7 @@ Settings go in braces on the opener. Parts hold learner text. Omitted settings k
 
 Wrap prose to give it width, visibility or animation settings. See the [example](../examples/patterns/text.prax).
 
-Wrap prose when it needs settings. The opener has no subject. Plain paragraphs need no wrapper.
+Wrap prose when it needs settings. The opener has no subject. Plain paragraphs need no wrapper. See [what it can hold](blocks.md#blocks-inside-other-blocks).
 
 [Shared block settings](blocks.md#shared-block-settings) apply.
 
@@ -22,7 +22,7 @@ Text
 
 Call out advice, a warning or a point to remember. See the [example](../examples/full-featured.prax).
 
-The optional subject is a title. The body is prose. An untitled note shows its tone's label.
+The optional subject is a title. The body is prose. An untitled note shows its tone's label. See [what it can hold](blocks.md#blocks-inside-other-blocks).
 
 Follow [use one callout per screen](../skill/learners.md#use-one-callout-per-screen) when adding notes.
 
@@ -31,8 +31,8 @@ Follow [use one callout per screen](../skill/learners.md#use-one-callout-per-scr
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
 | `tone` | `note`, `info`, `tip`, `success`, `warning` | `note` | Select the tone. |
-| `style` | `outline`, `shaded` | `shaded` | Select the style. |
-| `icon` | icon | Omitted | Omit for the tone's icon, use a lowercase Tabler name to choose one, or none to suppress it. |
+| `style` | `outline`, `shaded` | `shaded` | No effect; Studio warns on export. |
+| `icon` | icon | Omitted | No effect; Studio warns on export. Only a `warning` note shows an icon. |
 
 ```prax
 # Example
@@ -46,13 +46,13 @@ Text
 
 Show a quotation with its speaker or source. See the [example](../examples/full-featured.prax).
 
-The opener has no subject. Put the quotation in the body and its attribution in parts. Use a plain `>` quote when attribution is unnecessary.
+The opener has no subject. Put the quotation in the body and its attribution in parts. Use a plain `>` quote when attribution is unnecessary. See [what it can hold](blocks.md#blocks-inside-other-blocks).
 
 [Shared block settings](blocks.md#shared-block-settings) apply.
 
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
-| `style` | `none`, `outline`, `shaded`, `primary`, `secondary` | Omitted | Select the style. |
+| `style` | `none`, `outline`, `shaded`, `primary`, `secondary` | Omitted | No effect; Studio warns on export. |
 | `source` | url | Omitted | Safe attribution URL. |
 
 | Part | Learner text |
@@ -268,7 +268,7 @@ technology. The `script` style keeps its plain transcript layout.
 
 Compare rows of data or present them as a chart. See the [example](../examples/patterns/data-display.prax).
 
-The opener has no subject. Write a pipe table in the body. A plain pipe table needs no wrapper. Use the wrapper for chart settings or named text. A delimiter row sets cell alignments; escaped pipes and pipes inside matched code stay inside their cells.
+The opener has no subject. Write one pipe table in the body. A plain pipe table needs no wrapper. Use the wrapper for chart settings or named text. A delimiter row sets cell alignments; escaped pipes and pipes inside matched code stay inside their cells.
 
 [Shared block settings](blocks.md#shared-block-settings) apply.
 
@@ -314,7 +314,7 @@ The opener has no subject. Write a pipe table with each value in the first cell 
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
 | `columns` | integer, at least 2, at most 4 | Omitted | Authored grid column count. Other counts are refused and the diagnostic names the line. |
-| `size` | `default`, `large`, `very-large` | `default` | Select the size. |
+| `size` | `default`, `large`, `very-large` | `default` | No effect; Studio warns on export. |
 
 | Part | Learner text |
 |---|---|
@@ -333,7 +333,7 @@ The opener has no subject. Write a pipe table with each value in the first cell 
 
 Show an image with a text alternative. See the [example](../examples/patterns/image-layouts.prax).
 
-Write `![alt text](source){settings}` on its own line. Alt text is required unless decorative is true. Use empty alt text with decorative images. Keep settings after the closing parenthesis. A leading slash resolves from the project's asset root; remote assets need a safe media URL.
+Write `![alt text](source){settings}` on its own line. Alt text is required unless decorative is true. Use empty alt text with decorative images. Keep settings after the closing parenthesis. Start the address of a file in the course's `assets/` folder with `/assets/`; remote images need a full `https://` address.
 
 Follow [use decorative images sparingly](../skill/learners.md#use-decorative-images-sparingly) when choosing images. For narrated graphics, follow [add narration to graphics](../skill/learners.md#add-narration-to-graphics).
 
@@ -395,7 +395,7 @@ Write `# Title` to start a page. The title is required. Put `nav:` directly belo
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
 | `style` | name | Omitted | Select the style. |
-| `hide` | `true`, `false` | Omitted | Hide the block initially. |
+| `hide` | `true`, `false` | Omitted | Leave the page out of the published course. |
 | `deckStop` | `true`, `false` | Omitted | Pause after the page's final narration segment. |
 | `hideTitle` | `true`, `false` | Omitted | Keep the page name and H1 scope without showing the title. |
 

@@ -81,6 +81,148 @@ giving those blocks new IDs.
 When a duplicate accompanies other unmatched edits, make the duplicated text
 unique, then rerun. The remaining edits require `--rederive --confirm-unpublished`
 only if the course has never been published.
+
+### Insert, reorder or remove lessons
+
+Leave the file names alone and change the `lessons` list in `course.yaml`. The
+list sets the order, so a new lesson can go anywhere in it under any unused file
+name. Then run `praxity identity init <course>` before you edit other lessons. The
+existing lessons keep their IDs. If you delete a page or question from another
+lesson in the same step, a new lesson with the same question can take its ID. If
+the new lesson is a copy, follow [Copy or move content](#copy-or-move-content).
+
+To remove a lesson from a published course, take it off the list and keep its
+file. Exports leave it out, and its saved IDs don't change. If you delete the file,
+`identity init` refuses, because the lesson's IDs would be retired.
+
+### Change titles, wording and questions
+
+Change a page title with `praxity edit setPageTitle`. The page and its title keep
+their IDs. Each command changes one title:
+
+```sh
+praxity edit my-course setPageTitle --at week-4.prax#3 --arg 'title=Quick recall from week 3'
+```
+
+`praxity inspect my-course --blocks` lists each page with its address, such as
+`week-4.prax#3`, its title as the `label` and its line in the file as `startLine`.
+Addresses change when you delete or move something, so list them again after that.
+When you renumber a course, run one command for each page title that has a number.
+You don't need `identity init` between them. Put a title that is only a number, or `true` or `false`, in double
+quotes: `--arg 'title="2027"'`. For a title with an apostrophe, use
+`--arg "title=What's next"`.
+
+If you changed titles or other saved content in the files, `identity init` and
+export often refuse. First put the old titles and text back, and put moved or removed
+content back in its old place. `praxity edit` usually refuses until you do. Then make each
+change with `praxity edit`:
+
+- `setPageTitle` for a page title;
+- `setText` for wording, with `--arg field=text` and `--arg 'text=<new text>'`. Use
+  `field=subject` for a question and `field=value` for a `nav:` label;
+- `deleteBlocks` to remove a block, an answer option or a `nav:` label;
+- `movePage` to move a page, with `--arg direction=up` or `--arg direction=down`;
+- `deletePage` to remove a page.
+
+No command changes page settings such as `{hideTitle}`.
+
+For a question, use `setText` if it is still the same question. It keeps the ID,
+and a returning learner's old answer can still show, except in multiple choice.
+Use `replaceBlock` if it is a new question. It gets a new ID.
+
+### Copy or move content
+
+To copy a lesson or page safely, change the copy first and leave the original
+alone. Run `praxity identity init <course>`. Then change the original with
+`praxity edit`. The original keeps its saved IDs, so the copy can't take learners'
+answers.
+
+`identity init`, export and `praxity edit` refuse when a saved page or block now
+appears in another place, and something new or changed of the same type is where
+it used to be. Praxity can't tell a copy from a move, and a wrong guess would put
+learners' answers on the wrong question. The `identity init` and export messages
+name both places. These edits are refused when made in one go:
+
+- copying a question, image, note or other block to another page, and changing
+  the original;
+- copying a page to another lesson, and changing the original's title;
+- copying a lesson, changing the copy, and changing a question or page title in
+  the original;
+- moving a question, image, note or other block to another page, and putting a
+  new one of the same type on the old page;
+- moving a page to another lesson, and writing a new page in the old lesson;
+- moving an accordion item, answer option or list item to another container, even
+  on the same page, and putting a new one in its place;
+- rewording an answer option such as "Yes", and writing a new question elsewhere
+  with the old wording as an option;
+- swapping two lesson files, or inserting a lesson and renumbering the files
+  after it;
+- moving half or more of a lesson's pages and blocks into a new lesson file;
+- copying a lesson, leaving the copy as it is, and adding text to the original;
+- giving two lessons with the same pages new front matter titles or settings;
+- exchanging pages between two short lessons, or moving half or more of a lesson
+  to one that also lost or changed saved text.
+
+Renaming a lesson file without changing anything in it is safe when the new name
+is free and no other lesson has exactly the same content. Renaming it and editing
+it in the same step is refused, with a message that doesn't name the two files.
+
+If you copied the text:
+
+1. Take the copy out and run `praxity identity init <course>`. If it refuses,
+   undo your change to the original and redo it with `praxity edit`: `setText`
+   for wording, `editSource` on an answer option to add its feedback, and
+   `deleteBlocks` to remove an option.
+2. Put the copy back and run `praxity identity init <course>` again.
+
+If you moved the text:
+
+1. Take out the new text that is now in its old place, and run
+   `praxity identity init <course>`.
+2. Put the new text back and run `praxity identity init <course>` again.
+
+If you moved pages into a new lesson file:
+
+1. Put the pages back, give the new file one new page of its own, and run
+   `praxity identity init <course>`.
+2. Move the pages into the new file and run `praxity identity init <course>`
+   again. If you don't need the page you added in step 1, remove it with
+   `praxity edit deletePage`.
+
+For anything else, undo your changes, make them again one at a time, and run
+`praxity identity init <course>` after each one. For example, move one page at a
+time, or change the front matter of one lesson at a time.
+
+If you renamed or renumbered lesson files, follow these steps, and keep the
+`lessons` list in `course.yaml` in line with the file names. Added text can stay:
+
+1. Take new lessons out of the folder, give each file its old name back, and put
+   back any saved text, page title, `nav:` label or page setting you changed. Run
+   `praxity identity init <course>`.
+2. Rename one file at a time, last file first, and run
+   `praxity identity init <course>` after each rename. If a name is already taken,
+   for example when you swap two lessons, use a temporary name first.
+3. Change the page titles with `praxity edit setPageTitle`.
+4. Put the new lessons back and run `praxity identity init <course>`.
+
+If a step still refuses, undo your change to the saved text and make it with
+`praxity edit`, as described above.
+
+In these cases Praxity does not refuse, and the copy silently takes the saved IDs:
+
+- You copy a lesson and change the copy. Then, in the original, you remove the
+  note or other container around a question, or delete the page heading above it.
+  The question's ID, and learners' answers to it, go to the copy.
+- You duplicate a page inside a lesson and give the first one a new title. The
+  page and its questions pass their IDs to the duplicate.
+- You copy a paragraph and heavily reword the original. The copy takes the ID,
+  with its review comments and narration.
+- You delete the original, or change it to another type of block. The copy looks
+  like a move and takes the ID.
+
+The safe order above avoids all four. A course where a copy already took a saved
+ID can't be detected.
+
 Adding items inside a container, such as an accordion item, choice option or
 list entry, currently counts as a rewrite and can require re-derivation.
 
@@ -163,7 +305,7 @@ new-tab option; use a `button` block with `{newTab}`.
 
 ```sh
 praxity export <project-dir> \
-  --format html|scorm-1.2|scorm-2004|pdf \
+  --format html|scorm-1.2|scorm-2004|runtime|pdf \
   --output <file-path> \
   [--paper-size a4|letter] \
   [--include-answer-sheet] \
@@ -184,12 +326,120 @@ Duplicates combined with other unmatched edits require unique text first, then
 the unpublished-course re-derivation route.
 
 `--format` and `--output` are required. The output is the exact filename, and its
-parent directory must already exist. HTML and SCORM formats produce a ZIP, so the
-filename must end in `.zip`. The `pdf` format produces a single file ending in
+parent directory must already exist. HTML, SCORM and `runtime` formats produce a
+ZIP, so the filename must end in `.zip`. The `pdf` format produces a single file ending in
 `.pdf`. The command replaces an existing file only after the new one has been
 built, so a failed export leaves the old file in place.
 
-For HTML exports, set [`courseHomeUrl` in course.yaml](reference/course-manifest.md#lesson-order-and-navigation)
+The `runtime` format is for a host that signs learners in and serves the course
+itself. Its ZIP holds two things:
+
+- `site/` is the HTML export, with pages that load the `runtime` host script. It
+  names no server, customer or secret. When a learner checks a choice question
+  or a highlight, the page sends the answer to `/api/course-events` on the address it
+  came from, as described below. Private choices and the text of
+  written answers are never sent. For a written answer, the page sends only that one was written.
+  Like every HTML export, its pages contain the answers they check.
+- `course.json` holds the answer key. Keep it private: the host reads it when the
+  course is installed and must never serve it.
+
+`course.json` has `format` (1), `courseId`, `version` (a SHA-256 of the files in
+`site/`, taken before the version is written into the pages, so two different sites
+never share one), `title` and `lessons`. Each lesson has `id`, `title`, `language`, `pageIds` and `questions`. Each question has:
+
+| Field | Value |
+|---|---|
+| `id` | The block's recorded ID. |
+| `pattern` | `choice`, `highlight`, `self-check` or `write-distractors`. |
+| `wording` | The question as plain text, including any description, code or math source under it. A highlight without a `question:` uses its title. |
+| `multiple` | Whether the learner can select more than one option. |
+| `limit` | Only on a highlight that allows several marks but fewer than it has key passages: the most a learner can mark. The answer is right when they use every mark and each one is on a key passage. |
+| `dontKnow` | Whether the question offers "I don't know". |
+| `options` | Each option's `id`, plain-text `label` and `correct`. A highlight's options are its passages. Self-check and write-distractors have none. |
+
+`correct` is `null` when a choice has no right answer. Private choices, retrieval
+sheets and every other question type are left out. The IDs match the ones a page
+saves with the learner's answer. A `runtime` export stops if two questions share an ID or if
+an ID has characters other than letters, digits, `-` and `_` or is longer than 128. It also stops if a question has more than 256 options or passages.
+
+The host names the learner in the `<head>` of every page it serves:
+
+```html
+<meta name="praxity-learner" content="<learner>" data-signed-in-for="<milliseconds>">
+```
+
+`content` is an opaque name that differs for each learner. `data-signed-in-for` is
+the time left on the learner's sign-in when the host served the page. The page saves
+progress and answers in the browser under that name, so two people who share a
+computer each find their own. Serve these pages with `Cache-Control: no-store`.
+A page without the tag saves on the device like an HTML export and sends nothing.
+
+Each checked choice question or highlight, and each written answer the learner compares, is one `POST /api/course-events` with the learner's name
+in a `Praxity-Learner` header and a JSON body:
+
+| Field | Value |
+|---|---|
+| `attemptId` | A UUID that stays the same when the page sends the answer again. |
+| `kind` | `choice-attempt`, or `written-answer-exists` for a self-check or write the wrong options. |
+| `contentVersion` | The `version` in `course.json`. |
+| `questionId` | The question's `id`. |
+| `selectedOptionIds` | The `id` values of the selected options or marked passages. Empty for "I don't know". |
+| `response` | `selected` or `dont-know`. |
+| `try` | 1 for the learner's first answer to the question, 2 for the next. It returns to 1 after the learner restarts the question. Always 1 for a highlight, which shows its answers on the first Check. |
+| `age` | Milliseconds since the learner checked the answer. The page works it out again each time it sends. |
+
+A `written-answer-exists` event has only `attemptId`, `kind`, `contentVersion`, `questionId`
+and `age`. The page sends it when the learner chooses "Show feedback" in a self-check or
+"Check my answer" in write the wrong options, with an answer in the box. The answer's text, the
+learner's rating of it and the wrong options they write stay in the browser. The page
+sends the event again if the learner checks another answer or comes back and checks the
+same one. No reply opens a sign-in message for this event, because those messages are about
+answers sent to the host.
+
+The page also reports each lesson to the same address, once in each browser tab. The
+body has `attemptId`, `contentVersion`, `age`, the lesson's `id` as `lessonId`, and
+one of these as `kind`:
+
+- `lesson-opened` when the learner first opens a page in the lesson.
+- `lesson-finished` when they go on from the lesson's last page with Next, a swipe or an
+  arrow key, or select Finish in Guided slides. Opening the last page doesn't count, and
+  neither does leaving it by the course menu, a link in the page or the browser's Back
+  and Forward.
+
+These lessons are never reported as finished, even for a learner who read all of them:
+
+- The last lesson of a course with pages, because its last page has no Next. In a course
+  with an English half and a French half, the same is true of the last English lesson
+  for a learner who reads only English.
+- A lesson whose rules take the learner past its last page.
+- Every lesson of a course with pages whose settings hide Next, unless the learner uses an
+  arrow key or a swipe.
+
+A learner who comes back later is reported again, so the host should use the earliest
+of each. This way a host that doesn't store reports until the learner agrees gets the
+lesson once they have. No reply opens a sign-in message for these events either.
+
+The host identifies the learner from its own sign-in and works out right or wrong from
+`course.json`. It returns 401 when nobody is signed in, and 412 when the
+`Praxity-Learner` header is missing or names anyone but the signed-in learner.
+
+The page keeps each answer in the browser until the host replies, so an answer that
+couldn't be sent goes out from the next page the same learner opens on that device.
+While a page is open it tries again after 30 seconds, then waits longer each time, up to
+10 minutes. It also tries when the connection returns, when the learner comes back to
+the tab and when another answer gets through. What a reply does:
+
+| Status | What the page does |
+|---|---|
+| No reply, 429 or 5xx | Keeps the answer and sends it again. |
+| 401 once the sign-in time has run out | Keeps the answer and asks the learner to sign in again with the same email address. For a written answer or a lesson, it keeps the event and asks nothing. |
+| 401 before then, or 412 | Drops the answer just given, tells the learner it wasn't saved, and accepts nothing more until the page is opened again. For a written answer or a lesson, it drops the event and the learner sees no message. The next page reports the lesson as opened again, but a dropped `lesson-finished` is sent again only if the learner finishes the lesson again. Earlier waiting answers stay for the learner who gave them. |
+| Any other status | Removes the answer. |
+
+When a different learner opens the course in the same browser, pages left open by the
+first learner load again, so the server can name the new learner in them.
+
+For HTML and `runtime` exports, set [`courseHomeUrl` in course.yaml](reference/course-manifest.md#lesson-order-and-navigation)
 to choose where the glossary's "Back to the course" link and the Pages and Guided
 "Back to course" actions go.
 It accepts a relative URL or an absolute HTTPS URL and defaults to `index.html`.
@@ -216,10 +466,17 @@ Studio prints its ready URL and serves the learner page in Read mode. `--no-open
 prints the URL without opening a browser. `--port` accepts a loopback port from
 1 to 65535. An explicit `--port` always wins; a busy `--port` refuses startup.
 
-Without `--port`, Studio derives a Studio port in 45000–45999 from the canonical
+When a lesson has an error, the ready URL first shows a page that lists every error by lesson and
+line, in the course's language, with the same text as `praxity inspect`. Accessibility problems that
+stop the export aren't on this page. `praxity inspect` lists them as warnings.
+"Check again" reads the lessons again, and opens the course once nothing is left to fix. "Open the
+preview anyway" opens the course with its errors. That link is left out when Studio can't build the
+course. An open course page never changes to the error page, even when it is reloaded.
+
+Without `--port`, Studio derives a Studio port in 28000–28999 from the canonical
 course directory, using the first four SHA-256 bytes as an unsigned big-endian
-integer, modulo 1000, plus 45000. Windows paths are lowercased before hashing.
-The separate learner listener prefers that port plus 1000, in 46000–46999.
+integer, modulo 1000, plus 28000. Windows paths are lowercased before hashing.
+The separate learner listener prefers that port plus 1000, in 29000–29999.
 Both origins stay stable across restarts at the same course path, without running
 `praxity init` or writing port metadata. Moving the course changes its default.
 Different paths can hash to the same ports. These ranges avoid Rubato's reserved
@@ -228,10 +485,14 @@ cannot bind, including when busy or reserved by the OS, Studio uses an OS-assign
 Studio port and prints a localized notice on stderr. Its learner preference stays
 unchanged.
 
-These default ranges overlap Linux's default ephemeral range, 32768–60999.
-Automatic port assignments for other listeners or connections can temporarily
-occupy a preferred port and cause a fallback. See the kernel's
+These default ranges sit below Linux's default ephemeral range, 32768–60999, so
+automatic port assignments for other programs don't take a course's preferred
+ports. See the kernel's
 [`ip_local_port_range` documentation](https://docs.kernel.org/networking/ip-sysctl.html#ip-variables).
+Earlier versions used ports 17000 higher for courses opened without `--port`.
+Unsent comment drafts from then stay in the browser at the old address. To reach
+them, start Studio once with `--review --port` and the course's default Studio
+port (28000–28999) plus 17000.
 
 With `--review --port N`, the separate learner listener prefers `N + 1000`, so
 browser-local comment drafts survive a restart on the same browser origin. If
@@ -303,7 +564,8 @@ pages in manifest lesson order, including reserved utility filenames. Hidden pag
 and pages in unlisted lessons have `slug: null` because course export omits them.
 `identitySlug` retains the identity store's allocated page slug, which survives
 heading edits and changes only through an explicit identity slug rename. It is
-separate from the export filename. This field is an additive schema-1 extension;
+separate from the export filename. Two pages can share one `identitySlug` after a
+Git merge, or when a page is added again after its first version was discarded. This field is an additive schema-1 extension;
 consumers should tolerate added fields. Page selectors match current titles,
 export slugs, page numbers and identity slugs together, with no precedence.
 If these identify different pages, selection refuses without writes.
@@ -367,8 +629,7 @@ the schema, transient identity status, whole-file revisions in `files[]`, and
 lesson `file`, `field`, source `ownerId`, source `kind`, current raw inline `text`,
 character `range`, whole-file `fileRevision`, and a part `name` where applicable.
 Authored assessment feedback also carries optional presentation data in `feedback`:
-sanitized learner `html`, placement by option ID or question block ID and result,
-and `alsoIncorrect: true` for option feedback promoted to the incorrect result.
+sanitized learner `html`, and placement by option ID or question block ID and result.
 Every option's nonempty feedback is admitted. Shared result bindings keep their
 separate rendered IDs, with presentation on exactly one binding per source owner.
 Promoted option feedback uses the learner's paragraph-wrapped HTML. Strict export
@@ -411,11 +672,14 @@ prints one schema-1 object. Success has `schema`, `ok: true`, `dryRun`, `operati
 `intent`, `mapping`, `summary`, `diagnostics` and `focus`. Those operation fields
 follow the shared operation contract. Refusal has `schema`, `ok: false`, `code`
 and localized `message`; operational failures also have `details.reason`.
-The strict consumer schema is `apps/desktop/src/shared/edit-cli-schema.ts`.
-Session transaction IDs, history IDs and executable inverse records are omitted.
+For `invalid-args`, `message` says what to change when the selector, the operation
+name or the operation's arguments are wrong. For `setText`, it lists the values
+`field` accepts.
+The strict consumer schema is `apps/cli/src/shared/edit-cli-schema.ts`.
+Transaction IDs and inverse records are omitted.
 Newly allocated identities can differ between dry runs.
 
-The exit-code table is owned by `editExitCodes` in `apps/desktop/src/main/edit-cli.ts`
+The exit-code table is owned by `editExitCodes` in `apps/cli/src/main/edit-cli.ts`
 and printed by `praxity edit --help`.
 
 | Exit | Result |
@@ -426,7 +690,7 @@ and printed by `praxity edit --help`.
 | 3 | Target orphaned or not found, `orphaned` |
 | 4 | Ambiguous target, `ambiguous` |
 | 5 | Stale expected revision, `stale` |
-| 6 | Operation or target not allowed, `not-allowed` |
+| 6 | Operation or target not allowed, `not-allowed`. If the edit would put content where Studio can't publish it, `message` says which block can't go there |
 | 7 | Selected source changed, `conflict` |
 | 8 | Edit would escape the selected source range, `escapes-range` |
 | 9 | Empty text, `empty-text` |
@@ -434,7 +698,7 @@ and printed by `praxity edit --help`.
 | 11 | Text would change block structure, `unsupported-syntax` |
 | 12 | Text would become a list item, `list-marker` |
 | 13 | Braces would become heading settings, `settings` |
-| 14 | Selected lesson has invalid source, `source-invalid` |
+| 14 | Selected lesson has invalid source, `source-invalid`. Fix it in the lesson file first. `details.reason` gives the file and line |
 | 15 | Selected lesson has malformed frontmatter, `bad-yaml` |
 | 16 | Saved content was removed without a recorded operation, `identity-retirement-pending` |
 
@@ -588,7 +852,7 @@ Storage errors omit their private paths and causes.
 
 `praxity comments --help [--lang en|fr]` prints the four command lines above and
 the following code line, translated in French. The exit table and help are owned
-by `commentsExitCodes` in `apps/desktop/src/main/comments-cli.ts`.
+by `commentsExitCodes` in `apps/cli/src/main/comments-cli.ts`.
 
 ```text
 Comments exit codes: 0=ok, 1=failed, 2=invalid-args, 3=stale_version, 4=not_found, 5=forbidden, 6=request_id_reused, 7=wrong_review, 8=invalid_input, 9=snapshot_changed, 10=invalid_cursor, 11=text-file-missing, 12=text-file-unreadable, 13=invalid-utf8, 14=empty-text, 15=whitespace-only, 16=text-too-large, 17=lone-surrogate, 18=list-too-large, 19=corrupt-json, 20=invalid-state, 21=newer-schema, 22=unsafe-path, 23=read-only, 24=disk-error, 25=interrupted-write, 26=tracked-storage, 27=not-initialized, 28=busy, 29=recovery-required, 30=git-unavailable, 31=filesystem-unsupported, 32=course-not-found, 33=course-not-directory, 34=course-manifest-missing, 35=course-manifest-not-file, 36=limit_reached.
@@ -678,6 +942,45 @@ merge automatically. Different edits to one block, competing UUIDs, and other
 identity conflicts require an author decision. Conflicts name the lesson, page,
 block and each branch's changes in English and French. A conflict writes nothing.
 
+A lesson deleted on one branch merges if the other branch left it exactly as it
+was. A lesson deleted on both branches merges if all its content was deleted on
+both. If a branch deleted a lesson in any other way, the command reports a conflict.
+The merge keeps a deleted lesson's identity record, so its IDs are never used again,
+and a new lesson can use its file name.
+
+The command also reports a conflict if a branch deleted something and the merged
+sources still have it where a branch or the common base had it. It would get a new ID,
+and learners' saved answers would no longer match it. Take the text out of the `.prax`
+files to accept the deletion. In a course with a deleted lesson, the same text anywhere
+in the merged sources counts.
+
+On each branch, run `praxity identity init` and commit before you merge. Without that,
+if one branch deletes something and the other changes it in any way, such as fixing a
+typo, moving it or renaming its lesson, the text you keep can still get a new ID without
+a message. So can text you reword or put in a new place while resolving the merge.
+
+If the other branch, without that step, added a second copy of the deleted text on the
+same page, or on a page with the same title in the same lesson, the command reports a
+conflict although no ID is lost. Take the copy out, run `identity merge`, put the copy
+back, then run `identity init`.
+
+If changing the `.prax` files can't settle a conflict, follow the steps printed after
+the conflicts. They take the whole course from one branch, finish the git merge, and
+then add the other branch's changes again with `identity init` and `praxity edit`. The
+branch you take keeps all its IDs. To add an item to a list that was already there, run
+`praxity edit editSource` on the list with `--arg 'text=<the whole new list>'`. For an
+accordion or a note, run it on the item or paragraph just before the new one, and give
+the old and the new text together. Start new work from the merged branch: merging the
+other branch again later can be refused in the same way.
+
+When both branches changed the same lesson, git can leave conflict markers in the
+files in `.praxity/identity/`. Don't fix them by hand. This command rewrites those
+files from both branches, during a git merge that isn't committed yet. Until it runs,
+commands that read those files refuse the course.
+
+If both branches ran `identity init` for the first time, they have different course
+IDs and can't be merged.
+
 A successful merge installs snapshots, their complete ancestry, and lesson heads
 in one durable file transaction, with heads installed last. Source bytes and line
 endings stay unchanged. The command uses only read-only git commands. It leaves
@@ -763,11 +1066,17 @@ answer piping, or branching action buttons. The error gives the lesson and block
 Author a static version of that content to export a PDF. HTML and SCORM exports
 are unaffected. Equations also need an authored text alternative before they print.
 
+Web, email and phone links work in the PDF, and so do links to pages and blocks that are printed in it.
+A link to a course file, or to a page that isn't in the PDF, prints as its label. A note says that it is
+available in the interactive course, as a footnote for a link in text and below a button. The export returns
+a diagnostic for each one. A `#` link to hidden or missing content, or a link with an address that isn't
+allowed, stops the export. The error names the lesson and the link.
+
 ## Standalone package
 
 An integrator can supply the standalone Studio package with Node 24.22.1 or later in
 24.x, or Node 26.x (`>=24.22.1 <27` in npm; the CLI refuses Node 25). Keep
-`praxity.mjs`, its generated chunks, `editor/`, `export-assets/`, `typst/`, and `node_modules/` together. Studio does not need
+`praxity.mjs`, its generated chunks, `export-assets/`, `typst/`, and `node_modules/` together. Studio does not need
 to be installed. The command and JSON results are the same:
 
 ```sh
@@ -782,7 +1091,34 @@ The input is a complete project directory with:
 - `course.yaml`, including the ordered lesson list;
 - every listed `.prax` lesson;
 - any local files referenced under `assets/`;
-- optional `praxity.json` export settings.
+- optional [`praxity.json` export settings](#export-settings).
+
+Export stops when `course.yaml` lists a lesson that isn't in the course folder, and names
+every missing lesson. Names must match exactly. When a file differs only by capital letters,
+by the way its accents are stored or by its folder, the message names that file. It doesn't
+look inside another course in a subfolder. Lesson files belong next to `course.yaml`, not in a
+folder, and their names end in `.prax`, in small letters. Studio refuses to open such a course with the
+same message. If a lesson goes missing while Studio is running, the preview shows the message
+the next time it is opened. `praxity inspect` still reads the other lessons and adds a `lesson-missing` warning for each missing one.
+
+HTML and SCORM export continues when a file that a lesson uses isn't in `assets/`, and adds an
+`asset-missing` warning for each one. It checks:
+
+- every local image, video and audio file, including hotspot images and corner images;
+- every link to `assets/`, whatever the file type, including links that start with `../assets/`;
+- links to a relative path outside `assets/` that end in one of these file types: `pdf`, `doc`,
+  `docx`, `xls`, `xlsx`, `ppt`, `pptx`, `odt`, `ods`, `odp`, `rtf`, `csv`, `mp3`, `mp4`, `wav`,
+  `ogg`, `webm`, `avi`, `mov`, `flac`, `zip`, `tar`, `gz`, `rar`, `7z`, `epub` or `mobi`.
+
+It doesn't check web addresses, data URLs, links to pages, other links that start with `../`,
+code samples or unused files. The path must match exactly, so `assets//guide.pdf` and
+`assets/./guide.pdf` give a warning even when `assets/guide.pdf` is there. A link may encode
+characters: `assets/my%20file.zip` finds `assets/my file.zip`.
+A missing narration recording, caption file, avatar, logo or PDF image still stops the export.
+
+HTML and SCORM export keeps a recording whose text or voice settings changed after it was made,
+or that needs review. It adds one `narration-outdated` warning per lesson with the number of those
+recordings. Run `praxity narration status` to list them.
 
 ## Course cast
 
@@ -804,22 +1140,63 @@ without changing the key used by lessons. Define speakers in the course cast; lo
 Invalid sides warn and are ignored. Without a side, the first speaker in a dialogue uses start and other speakers use end.
 
 Course and lesson settings take precedence over an immediate parent
-`workspace.praxity.yaml`. Fixed defaults apply when neither defines a value.
-`praxity.json` can also set a pass mark, `export.passingScore`, as a fraction such as
-`0.8`. SCORM and xAPI exports then report passed or failed from the learner's score on
-required questions marked `scored: true`, once every one has been answered.
-`praxity.json` supplies the completion threshold when valid; otherwise the fixed
-threshold is `1`, so learners must visit every page, including the last page.
-Saved explicit thresholds keep their value. The command does not read Studio's
-global settings.
+`workspace.praxity.yaml`. Fixed defaults apply when neither defines a value. The
+command does not read Studio's global settings.
 
 The CLI resolves [identity sidecars](reference/content-identity.md) in `.praxity/identity/`. It does not add machine IDs to lesson source or course YAML. Preserve `.praxity` and narration.yaml with the project.
 
+## Export settings
+
+`praxity.json`, next to `course.yaml`, sets when a course is complete and when a learner
+passes. The file is optional, and so is every field in it. This file sets only a pass
+mark:
+
+```json
+{ "export": { "passingScore": 0.8 } }
+```
+
+| Field | Value | When left out |
+|---|---|---|
+| `export.passingScore` | Pass mark: a fraction above `0` through `1` | No pass mark. The course reports completion only |
+| `export.completionThreshold` | Share of pages a learner must visit: a fraction from `0` through `1` | `1`: every page, including the last |
+| `export.requireKnowledgeChecks` | `true` or `false`. With `true`, learners must also pass every required, automatically scored question | `false` |
+| `export.format` | `"scorm-1.2"`, `"scorm-2004"` or `"html"`. `praxity export` uses `--format` instead | `"scorm-1.2"` |
+| `version` | A whole number of `1` or more | `1` |
+
+With a pass mark, SCORM and xAPI exports report passed or failed from the learner's score
+on required questions marked `scored: true`, once every one has been answered. An HTML
+export shows the result to the learner. You can set the pass mark before you write the
+questions: Studio opens the course, and the export stops until the course has at least one
+such question.
+
+With a pass mark, `praxity inspect` and HTML and SCORM exports add a `scored-question-hidden`
+warning at each rule whose `then: hide` names a question the pass mark needs, or a section or
+block that contains it. For a group, there is one warning, and only when the page's rules
+together can hide every scored question in it. The warning doesn't judge the rule's condition,
+so it also appears for a rule that only holds the question back for a while. If every learner
+gets to answer the question, no change is needed. There is no warning when another rule on the
+page shows again what the rule hides.
+
+If `praxity.json` isn't valid JSON, or one of these fields has an unusable value, HTML and
+SCORM exports stop and Studio doesn't open the course. The message names each field and
+what to write. PDF exports don't read the file.
+
+A field that isn't in the table has no effect. HTML and SCORM exports still finish, with a
+warning that names the field and, when only its place or its capital letters are wrong, the
+name to use. There is no warning for `badge` and `cloud`, which earlier versions of Studio
+wrote.
+
+Earlier versions ignored the whole file, without a message, when it left out `version`,
+`export.format` or `export.completionThreshold`, or when one value was unusable. If your
+file was ignored, its settings apply the next time you export: the course can start to
+report passed or failed, and its completion rule can change. Packages you already exported
+don't change.
+
 ## Validate authored lessons
 
-Run `praxity inspect <project-dir> --schema 1` to inspect parsed content and diagnostics. Run an HTML export to apply course, accessibility and asset checks before publishing. Inspect the affected pages in the result. Grammar errors identify the source line; resolve them before export. Inspection alone does not prove export readiness.
+Run `praxity inspect <project-dir> --schema 1` to check the lessons and read the parsed content. It exits with status 1 when a lesson has an error that stops export, and lists every such error with its lesson, line and block. Fix those errors, then read `warnings`. Some of them stop export too; [Errors and exit codes](#errors-and-exit-codes) lists which. Then run an HTML export and look at the affected pages in the result.
 
-Grammar 3 requires conversion before a grammar-4 host reads it. The converter is maintained separately from the authoring format. This reference describes grammar 4 only.
+This version of Studio doesn't read grammar 3. To open or export a grammar 3 course, use the version of Studio it was made with. This reference describes grammar 4 only.
 
 ## Machine-readable results
 
@@ -863,13 +1240,21 @@ or leave the PDF incomplete because of a compiler or asset error.
 
 A SCORM 1.2 export also returns `scorm12Storage` with `atRisk`, `estimatedLength`
 and `limit`. SCORM 1.2 gives a course 4,096 characters to save learner progress.
-The estimate counts every page ID, one short answer per question and saved choice
-state, plus room for other block state. It uses the runtime's lossless compression
-for choice state and reserves that room before choosing the encoding. Mixed courses
-retain the warning budget for reportable self-checks and open-text interactions.
-When `atRisk` is `true`, the CLI prints a warning to stderr and still
-exits with status 0. Learners in such a course may stop saving progress partway
-through, so export SCORM 2004 when the LMS supports it. A choice submission that
+Progress is saved as plain text while it fits and losslessly compressed after that.
+The estimate measures a learner who completes the whole course: every page, an answer
+of about 100 words for each open-text question, a full-length answer for each reported
+self-check, the real answers of matching, sorting and ordering questions and rating
+grids, saved choices, 120 characters for each other question, and room for other saved
+state. `estimatedLength` is the compressed size when plain text would not fit.
+When `atRisk` is `true`, `largest` names the largest share, with its `count`:
+`pages`, `writtenAnswers`, `selfChecks` or `questions`. The CLI prints the same as a
+warning to stderr and still exits with status 0. Learners in such a course may find that
+long answers stop saving, so export SCORM 2004 when the LMS supports it. Written answers leave room for
+pages not yet visited and required results, so one can be refused before the 4,096
+characters are used. A course with many pages or required questions may have no room
+for written answers. Every question type shows a localized not-saved notice when its
+answer can't be saved; for a written answer, the notice clears once it is short enough.
+A choice submission that
 cannot fit keeps the previous saved bytes and the editable draft. The learner sees
 a localized not-saved notice and can retry without consuming an attempt. Unreadable
 saved data is kept untouched and grants no current credit. All LMS-bound assessment
@@ -878,10 +1263,19 @@ uses tab storage for the same course, learner and damaged attempt, including
 self-check drafts whose comparison remains unavailable. Completion and
 score reporting are suppressed until a readable launch.
 
+The success JSON has a `warnings` array when the author should check something. `asset-missing`,
+`narration-outdated` and `scored-question-hidden` warnings are
+`{ "code", "severity": "warning", "file", "line", "message", "hint" }`, and their message and hint
+also go to stderr. `line` is present on `asset-missing` when Studio knows where the content
+that uses the file starts. Warnings don't change the exit status or `accessibility.status`.
+
 Human-readable failures, PDF diagnostics, override warnings, and SCORM 1.2 storage
 warnings go to stderr.
 Export emits no progress messages and sends no telemetry. `--help` and `--version`
-return plain text.
+return plain text. `--version` prints the version and the commit it was built from,
+such as `0.5.0 (1a2b3c4d)`. A build that included uncommitted changes prints
+`0.5.0 (1a2b3c4d, uncommitted changes)`. The commit is stored in the package, so
+Git isn't needed to print it.
 
 Stable error codes are:
 
@@ -896,19 +1290,15 @@ Stable error codes are:
 
 Course practice admission failures include the source file, line, column and
 diagnostic code in the message. `--lang en|fr` selects the author advice language
-independently of the course language. The retained internal Studio export service accepts an optional
-`locale: "en" | "fr"` for the same advice, defaulting to English.
+independently of the course language.
 
-For write-distractors tracking or gating refusals, the internal Studio service returns error
-code `practice-no-tracking`; the CLI returns `export_failed`. Private-choice
-practice-only refusals retain `export_failed` in both hosts. The difference comes
-from the internal service's explicit mapping of `practice-no-tracking` to a structured export
-error; the other cases use the generic export failure handler. Their messages
-retain the admission diagnostic code and source location.
+Practice-only refusals, including write-distractors tracking or gating, return
+`export_failed`. `diagnostics` gives the specific code, explanation and place of each error, in the
+same form as [`inspect`](#errors-and-exit-codes).
 
 `write-distractors` exports as optional, device-private practice. Native PDF creates a prompt-only workbook; `--include-answer-sheet` adds the author answers and labelled options. Course logic, required/gated containers, assessment groups and unsupported settings remain refused.
 
-`highlight` publishes with limited support as optional, memory-only practice in HTML, SCORM 1.2/2004 and xAPI. It reports no marks, results, scores or completion. The CLI exports `html`, `scorm-1.2` and `scorm-2004`; xAPI uses the deployment API. Browser Print / Save as PDF prints the authored passage and complete Answer. `--format pdf` refuses before producing output, including `--include-answer-sheet` and hidden or nested highlight blocks. The CLI JSON preserves `error.code: "highlight-native-pdf-unsupported"` with exit status `1`. Course logic references to highlight, required/gated ancestors and assessment groups remain refused. Block narration and canvas text editing are unavailable.
+`highlight` publishes with limited support as optional, memory-only practice in HTML, SCORM 1.2/2004 and xAPI. Those formats report no marks, results, scores or completion. A `runtime` course sends the marked passages when the learner selects Check. The CLI exports `html`, `scorm-1.2`, `scorm-2004` and `runtime`; xAPI uses the deployment API. Browser Print / Save as PDF prints the authored passage and complete Answer. `--format pdf` refuses before producing output, including `--include-answer-sheet` and hidden or nested highlight blocks. The CLI JSON preserves `error.code: "highlight-native-pdf-unsupported"` with exit status `1`. Course logic references to highlight, required/gated ancestors and assessment groups remain refused. Block narration and canvas text editing are unavailable.
 
 Exit status is `0` for success, `1` for project or export failure, and `2` for invalid
 command usage.
@@ -940,7 +1330,8 @@ the design token resolver at render time. Authored low-contrast colours alone do
 not refuse export.
 
 A refusal returns `accessibility_blocked`, the issues and a fix hint in the selected
-English or French advice language. During the early alpha,
+English or French advice language. Each issue has a `rule` and a `message`, and the lesson
+`file` and `line` when Studio can locate it. During the early alpha,
 `--allow-critical-a11y-issues` permits an export after the checker runs. The success
 JSON then reports `"status": "overridden"`, the critical issue count, and every issue.
 The flag applies only to that invocation and cannot be enabled through project files.
@@ -987,12 +1378,91 @@ block starts in its lesson file, or `null` when it cannot be located. Nested blo
 appear inside their container's `data`. Narration from `narration.yaml` is merged
 into the page and block `data` it belongs to. `sha256` hashes the lesson source.
 Dialogue blocks have `type: "dialogue"` and resolved turns in `data.turns`, including `side` when set.
-`warnings` lists dialogue speaker resolution notices as `{ "blockId", "message" }`.
+`warnings` lists dialogue speaker resolution notices as `{ "blockId", "message" }`, and
+missing lessons as `{ "code": "lesson-missing", "severity", "file", "message", "hint" }`.
+Lesson titles, block settings and rules that need attention have `code`, `severity`, `file`,
+`message` and `hint`. For rules, `unknown-logic-name`
+means a rule names a block that isn't published, a jump finds no other page to open, or a rule or
+text uses a variable that no published lesson declares. Each variable gets one warning.
+`logic-block-other-page` means a condition reads a block on another page.
+In a rule with `disableCompletion` and no `and:`, both stop `inspect` and a
+whole-course export when Next could stay blocked for good.
 
 Schema `praxity-inspect/0` is experimental. Block `data` mirrors the parsed grammar
 ([block reference](reference/blocks.json)) and may change between Studio versions.
 A project that Studio has never saved has no durable page or block IDs, so those IDs
-change on every run; line numbers do not. Errors and exit codes match export.
+change on every run; line numbers do not.
+
+### Errors and exit codes
+
+`inspect` uses the same lesson check as `export`, in schema 0 and schema 1. When a lesson has an
+error that stops export, `inspect` exits with status 1 and prints the errors instead of the course.
+It reads every `.prax` file next to `course.yaml`, as export does, so a syntax error or a setting
+that Studio refuses stops both, even in a lesson that `course.yaml` doesn't list. It checks rules
+only on the pages that learners see: a mistake in a rule on a hidden page is ignored. A mistake in a
+rule in a lesson that `course.yaml` doesn't list is a warning in `inspect`, with the same `code`,
+plus `severity`, `file`, `line`, `message` and `hint`. `export` doesn't mention it. Studio looks for
+names that no block has, or that belong to another page, only once the lesson is listed.
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "project_invalid",
+    "message": "start.prax:6:1: unknown-setting: A \"note\" block has no \"nosuch\" setting. Check the spelling, or remove the setting.",
+    "diagnostics": [
+      {
+        "code": "unknown-setting",
+        "message": "A \"note\" block has no \"nosuch\" setting. Check the spelling, or remove the setting.",
+        "file": "start.prax",
+        "line": 6,
+        "column": 1,
+        "block": { "type": "note", "line": 6 }
+      }
+    ]
+  }
+}
+```
+
+`diagnostics` lists every error in lesson order. A refused `export` prints the same list.
+`message` explains the error in English, or in French with `--lang fr`; `code` is the same in
+both. `line` and `column` start at 1. `block` is the closest block that Studio could read
+around that line, or `null` when there is none. `error.code` is `project_invalid`, or a more
+specific code when a question or activity can't be published as written, such as
+`require-not-completable` for a rule that requires a block learners can't complete, or
+`item-visibility` for `hide`, `visible` or a rule on [one item of a block](reference/blocks.md#hide-part-of-a-block). A glossary
+mention without a definition is `undefined-glossary-term`, and a term with two different
+definitions is `conflicting-glossary-definitions`. Studio checks these two only in lessons that
+`course.yaml` lists. It reports a missing definition only when none of those lessons is
+missing or has a reading error, because that lesson may hold the definition. An error that
+belongs to the course and not to a lesson, such as a pass mark in a course without a scored
+question, has no `diagnostics`.
+
+| Status | Meaning |
+|---|---|
+| 0 | No lesson error stops export. Read `warnings` |
+| 1 | A lesson or course setting has an error that stops export, or the course can't be read |
+| 2 | The command was written incorrectly |
+
+A course with no lessons exits with status 0 and has no warning, but it can't be exported.
+
+These warnings leave the exit status at 0, but export stops until you deal with them:
+
+- `lesson-missing`: a lesson in `course.yaml` isn't in the folder.
+- `required-asset-missing`: a caption, narration, avatar or logo file isn't in the `assets` folder
+  under the exact path that the course uses. `file` names the file that asks for it: the lesson,
+  `course.yaml` or `narration.yaml`.
+- `assets-unreadable`: something in the `assets` folder can't be read, such as a broken link.
+- `ENARRATIONUNLINKED`: a saved narration script has lost its block.
+- `empty-link` and `gif-flash-threshold`: accessibility problems. Only these can be overridden, with
+  `--allow-critical-a11y-issues`.
+
+`inspect` checks what HTML and SCORM exports check, and doesn't know which format you will export.
+PDF export refuses some blocks that `inspect` accepts, such as highlight activities. It also
+ignores the pass mark and required questions in `praxity.json`, so a course with a problem there
+can still export as PDF when `inspect` exits with status 1.
+`inspect --blocks`, `--text-fields`, `--reporting` and `--design` still read a course with lesson
+errors, so you can use them while you repair it.
 
 ### Typed inspection, schema 1
 
@@ -1032,8 +1502,9 @@ not just the projection marker. No projection 3 is required for these additions.
 `manifest` when declared, otherwise `default`. A missing locale returns
 `{"declared":null,"source":"default","workspaceContext":"unavailable"}` even
 though the retained `course.locale` is `"en"`. It is not an authored English
-declaration. Empty or unsupported strings are retained as declarations, not
-validated or inferred language tags.
+declaration. An empty string is retained. A language code is reported in standard
+form, so `fr-ca` becomes `fr-CA`, including languages Studio has no learner
+controls for. Inspect refuses a manifest `locale` that isn't a language code.
 
 Every lesson adds `language: {"value":"en","source":"course"}`. `value` is
 the resolved language. `source` is `lesson` for a nonblank frontmatter `lang`,
@@ -1072,8 +1543,9 @@ Text formats are explicit. `html` preserves parsed markup, `markdown` preserves
 inline grammar formatting, and `plain` needs no markup interpretation. These
 values are inspection data, not trusted HTML for direct insertion into a page.
 Choice prompt and overall feedback use HTML; option labels and option feedback
-use Markdown. Feedback can occur both on an option and as the whole-question
-fallback, matching Studio's choice adapter.
+use Markdown. An option's feedback is listed once, under that option.
+`feedback/correct` and `feedback/incorrect` hold only feedback written for the
+whole question.
 
 Inline node ranges, reference-spacing ownership and generated paragraph envelopes
 are compiler data. They do not change these inspection formats or add fields to
@@ -1158,7 +1630,8 @@ assessments include `blankStyle`, a shared `wordBank`, and `blanks` with `answer
 Each answer rule declares `match: "literal"`
 or `"wildcard"`; a wildcard also retains its authored pattern after the leading `~`,
 including escapes for literal `*` or `?`. Typed comparisons normalize Unicode, case
-and whitespace; selectable choices compare literal values. These records use deterministic snapshot
+and whitespace, and treat curly and straight apostrophes and quotation marks as the
+same; selectable choices compare literal values. These records use deterministic snapshot
 refs. Answer values are evidence only and must not be added to visible prose.
 Matrix statements/scale points and open response types do not imply correctness.
 
@@ -1233,6 +1706,162 @@ upgrade changes the revision because parser and narration behavior may change.
 Media-only replacements and appearance/disappearance of referenced files change the
 revision. Unreferenced assets and remote contents are excluded, as is the published
 artifact. Do not modify files during inspection; concurrent edits are unsupported.
+
+### Reporting example for a choice
+
+Use `--reporting` to see what the experimental xAPI player would send for a
+standalone single-answer question on a page included in the export.
+Studio simulates an answer from the course source. It makes no network
+requests, saves no answers and leaves course files and identity
+unchanged. You can try it without a learner account or a learning record store.
+
+For example, if the first block on the "Safety check" page is a choice, try the
+first option and then the second. Replace `my-course` with the course directory.
+
+```sh
+praxity inspect my-course --reporting --page "Safety check" --block 1
+praxity inspect my-course --reporting --page "Safety check" --block 1 --option 2
+```
+
+Option numbers follow the order in the source, even if the player shuffles the
+options. Omit `--option` to try the first one. Use `--option dont-know` if the
+question offers "I don't know". That response has `success: false` and
+`response: "dont-know"` in the statement. An ungraded question still has no score.
+
+Choose one [source selector](#edit-source-nodes). If several questions have the
+same wording, run `praxity inspect my-course --blocks`. Look for a
+single-answer `choice` outside an assessment group on a page whose `slug`
+has a value. Copy that block's `address` and pass it to `--at`. For example,
+if the address is `lesson.prax#1.1`, the following commands show the second
+option as JSON and the first option with French explanations.
+
+```sh
+praxity inspect my-course --reporting --at lesson.prax#1.1 --option 2 --json
+praxity inspect my-course --reporting --at lesson.prax#1.1 --lang fr
+```
+
+#### What a published xAPI course records
+
+The player reports an ordinary choice when the learner submits the answer.
+The default button reads **Submit** for scored questions and **Check** for
+unscored ones. An author can change the label.
+
+| Situation | What happens to the answer |
+| --- | --- |
+| Ordinary choice, xAPI actor available | The course sends an `answered` statement to its learning record store (LRS). In LMS mode the player needs an actor with a mailbox (`actor.mbox`) from the launch or the current tab's session. In manual mode the LRS attributes every reported answer to the same configured actor, even when different learners submit answers. |
+| Ordinary choice, xAPI configured but no usable actor in LMS or manual mode | The player sends no statement for the answer and keeps it only while the page is open. |
+| Ordinary choice, xAPI package with no deployment settings | The player sends no statement. If the browser allows storage, the answer can survive closing the page. Others opening the course in the same browser can see it. |
+| [Private choice](reference/blocks-assessments.md#choice) | The answer stays in the browser if storage is available. No answer goes to the LMS or LRS. In LMS mode, a learner ID and a registration identify the attempt. Starting a new registration can clear earlier private answers for that learner and course. A manually configured actor does not separate private answers by learner. Without a learner ID, other people using the same browser may see them. |
+
+When the player has an xAPI actor and the browser allows storage, an ordinary
+choice's response and timestamp can remain in the browser after the page closes.
+The record includes correctness and score when available. The course ID and
+actor's mailbox identify the record. If delivery fails, the browser can queue
+the full statement. The player retries queued statements when it next starts
+with the same course ID and mailbox and can read the queue in that browser.
+This can happen when the next course page loads.
+
+The statement includes the actor's mailbox, the question, all option labels
+and the selected option ID. It includes correctness and score when applicable.
+Studio uses the same statement builder as the player. The example learner
+(`mailto:learner@example.invalid`), statement ID and timestamp are fictional.
+The command accepts no learner text, credentials or LRS endpoint.
+
+The default interaction ID is
+`https://praxity.io/courses/<course id>/interaction/<block id>`. A deployment's
+`activityBase` or a launch `activity_id` can change the course prefix. A course
+can have a saved ID while a new question still has a temporary ID. Run
+`praxity identity init my-course` to save the identities before comparing IDs
+across runs. The standard CLI export formats do not include xAPI.
+
+#### Output and errors
+
+Use `--lang fr` for French explanations and a French name for the example
+learner. The example labels the question and options with the lesson's
+`lang` after trimming spaces. A missing or blank value uses the course language,
+then English if the course has no language setting. The xAPI verb label stays
+in English. Inspection does not load workspace settings.
+
+On success, `--json` returns `schema: "praxity-inspect-reporting/1"`, `ok: true`,
+`simulation: true`, `format: "xapi"` and `experimental: true`. The object includes
+`courseIdentity` for the course and `interactionIdentity` for the question.
+Each reports `saved` or `provisional` independently.
+
+The remaining fields are `block` (`address`, `nodeId`, `file`, `pageNumber`,
+`blockNumber`), `reporting`, `answer`, `statement` and the localized
+`explanations` shown in plain output.
+
+- For a reportable choice, `reporting` is `xapi`. If either ID is provisional,
+  `explanations.identity` warns that the activity ID can change.
+  `answer` includes `source` (`first-option` or `selected`),
+  `option`, `label` and `result` (`correct`, `incorrect`, `dont-know` or
+  `no-correct-answer`).
+- For private practice, `reporting` is `device-only` and `reason` is
+  `private-choice`. Both `answer` and `statement` are null. The output omits the
+  question and options.
+
+Errors use `schema: 1`, `ok: false`, `code` and `message`. Selector errors follow
+`praxity edit`. Questions on hidden pages or in unlisted lessons return
+`not-allowed` with exit status 6. Multiple-answer choices, questions
+inside an assessment group and other unsupported blocks also return
+`not-allowed` with exit status 6.
+For a reportable choice, an unavailable option returns `invalid-args` with
+exit status 2. Private practice returns the device-only explanation before
+looking up the requested option.
+
+## Check published design
+
+```sh
+praxity inspect <course> --design [--json] [--lang en|fr]
+```
+
+`inspect --design` compares saved colours, fonts and palette settings with the
+defaults generated for HTML and SCORM. For colour mode and motion, it shows only
+the generated defaults. It reads the project without changing it and
+makes no network requests. Text output and warning messages follow `--lang`, whatever
+the lessons' language. `--json` prints one object with schema
+`praxity-inspect-design/0`. The other `inspect` modes are unchanged.
+
+Saved settings come from `course.yaml` and the course's first lesson, with each value
+as written in its file. The first lesson is the first file in the `course.yaml`
+`lessons` list, or the first `.prax` file by name when there is no list. If both files
+set the same key, the first lesson takes precedence. For the palette, colours and
+fonts it compares, the report lists both saved values. To check for conflicting
+colour mode or motion settings, open both files.
+Each compared setting has `path`, `value`, `file` and `differs`, which is `true` when the saved value
+isn't the generated value. Colours are compared as colours, so `#abc` matches a
+generated `#aabbcc` and an `oklch()` value matches the same colour in hex. A match
+means the values agree. It doesn't establish which setting produced the result.
+
+The report covers:
+
+- `sources`: `course.yaml`, plus the first lesson when its frontmatter sets `design`.
+- `palette`: the `generated` palette and the `saved` `design.palette` values.
+- `colorMode`: the generated colour mode.
+- `colors`: one entry for each role (background, text, accent, success, warning and
+  error) in each generated mode (light, dark, or both for `colorMode: auto`). It gives
+  the `generated` hex and the `saved` keys for that role and mode, such as
+  `colorBackground` and `colorBackgroundLight` for the light background. An empty
+  `saved` list means neither file sets a key for it.
+- `sharedAccent`: the generated button background and text, focus outline, link,
+  secondary and tertiary colours in each mode.
+- `noEffect`: saved `colorButtonBackground`, `colorButtonText`, `colorSecondary` and
+  `colorTertiary`, which don't change published output.
+- `typography`: the generated pairing with its primary body and heading fonts, and the
+  saved `typography.pairing`, `typography.body.fontFamily` and
+  `typography.headings.fontFamily`. A saved font list is compared by its first font.
+- `motion`: the generated `motionEntrance`, `motionStagger` and `slideTransition`.
+  Static HTML pages omit entrance and stagger effects. See [Animation](reference/frontmatter-design.md#animation).
+- `customCss`: the file whose `design.customCss` exports add after the theme values.
+  It can override them; the report doesn't apply it.
+- `pageStyles`: lessons that define named styles. These can change backgrounds and
+  layout in Slides and Guided slides. Ordinary pages don't use them.
+- `notPublished`: palette, colour, font, motion and custom CSS settings in later
+  lessons, which exports don't apply.
+- `warnings`: the design warnings for `course.yaml` and the first lesson, such as
+  ignored font and `borderRadius` settings.
+
+Without `course.yaml` or a readable lesson, the command refuses with exit code 1.
 
 ## Retained editor drafts
 

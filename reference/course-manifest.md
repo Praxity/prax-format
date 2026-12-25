@@ -30,7 +30,7 @@ design:
 | title | string | Course title |
 | description | string | Optional course description |
 | locale | string | Default language, such as en or fr |
-| courseHomeUrl | string | HTML export destination for glossary and Pages/Guided course-return actions. Defaults to `index.html`. Accepts a relative URL or an absolute HTTPS URL. |
+| courseHomeUrl | string | HTML and `runtime` export destination for glossary and Pages/Guided course-return actions. Defaults to `index.html`. Accepts a relative URL or an absolute HTTPS URL. |
 | theme | string | Optional shared or built-in theme name |
 | moduleDeck | boolean | Guided-slide playback. Omitted means false. See [module decks](module-deck.md). |
 | narrationEnabled | boolean | Enable narration unless a lesson overrides it in the narration sidecar |
@@ -42,7 +42,7 @@ Identity is stored in [.praxity/identity/](content-identity.md), outside authore
 
 ## Lesson order and navigation
 
-List each .prax lesson filename in lessons. HTML and SCORM exports follow that order. Lesson links use frontmatter title and open the lesson's first page. Previous and Next cross lesson boundaries. SCORM exports remain one package with one SCO and one course completion record.
+List each .prax lesson filename in lessons. HTML and SCORM exports follow that order. Lesson links use frontmatter title and open the lesson's first page. Previous and Next cross lesson boundaries and name the destination lesson by its title, for example "Next: Week 2: Practice". An untitled lesson uses the same `Lesson N` label as the outline. Narrow screens show only Previous or Next; the accessible name keeps the title. SCORM exports remain one package with one SCO and one course completion record.
 
 The glossary collects terms across listed lessons. It opens separately and contributes no progress or completion. See [inline formatting](inline-formatting.md).
 
@@ -57,7 +57,9 @@ destination. Validation applies whenever the manifest is read: an invalid value
 prevents the course from loading in Studio or CLI commands, including non-HTML
 exports. Correct or remove the field in `course.yaml` to load it again. CLI refusal
 messages use `--lang`, independently of the course's `locale`. Omit the field to keep
-the existing `index.html` links.
+the existing `index.html` links. The Pages end page shows "Back to course" only in HTML
+and `runtime` exports that set this field; otherwise it offers "Review course", which opens the first
+page.
 
 ## Course cast
 
@@ -67,7 +69,9 @@ Dialogue turns use these keys and match them without regard to case. Local speak
 
 ## Settings inheritance
 
-Lesson lang overrides course locale, then workspace defaultLocale. The fallback is en. Each published lesson uses its resolved language for learner controls.
+Lesson lang overrides course locale, then workspace defaultLocale. The fallback is en. Upper and lower case mean the same: `fr-ca` is read as `fr-CA`. Export refuses a value that isn't a language code, such as `French` or `fr_CA`, and says which code to use when the meaning is clear. An invalid `defaultLocale` is refused only for a course or lesson that relies on it.
+
+Each published lesson is marked with its resolved language, so screen readers read it in that language. Learner controls are in French for French lessons and in English for every other language.
 
 `praxity inspect <course> --schema 1` preserves this distinction in its
 [language provenance](../cli.md#language-provenance). `course.locale` retains its
