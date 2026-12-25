@@ -14,7 +14,7 @@ Follow [keep required content visible](../skill/learners.md#keep-required-conten
 
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
-| `style` | `none`, `outline`, `shaded`, `primary`, `secondary` | Omitted | Select the style. |
+| `style` | `none`, `outline`, `shaded`, `primary`, `secondary` | Omitted | Changes the PDF export only; Studio warns on other exports. |
 | `allowMultipleOpen` | `true`, `false` | `false` | Select the allowMultipleOpen. |
 
 ```prax
@@ -48,8 +48,8 @@ Follow [keep required content visible](../skill/learners.md#keep-required-conten
 
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
-| `style` | `default`, `outline`, `pills` | `default` | Select the style. |
-| `orientation` | `horizontal`, `vertical` | `horizontal` | Select the orientation. |
+| `style` | `default`, `outline`, `pills` | `default` | No effect; Studio warns on export. |
+| `orientation` | `horizontal`, `vertical` | `horizontal` | Changes the PDF export only; Studio warns on other exports. |
 
 ```prax
 # Example
@@ -113,16 +113,16 @@ The subject is an optional group title. Item titles are optional. A bare `::` st
 
 For flip cards, follow [ask before revealing an answer](../skill/learners.md#ask-before-revealing-an-answer) and [keep required content visible](../skill/learners.md#keep-required-content-visible).
 
-Recall cards keep the prompt visible. "I have my answer" reveals the answer below it; "Hide answer" conceals it again. Revealing a card in the slides layout records its existing viewed completion credit; hiding the answer does not remove that credit. Without JavaScript and in print, all prompts and answers remain visible. Recall cards use the unboxed reading treatment.
+Recall cards keep the prompt visible. "I have my answer" reveals the answer below it; "Hide answer" conceals it again. Revealing a card counts it as viewed in every layout; hiding the answer does not undo that. The set is complete once every card that has a back has been viewed. Without JavaScript and in print, all prompts and answers remain visible. Recall cards use the unboxed reading treatment.
 
 [Shared block settings](blocks.md#shared-block-settings) apply.
 
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
 | `layout` | `grid`, `masonry`, `slides`, `rows` | `grid` | Select the layout. |
-| `style` | `none`, `outline`, `shaded`, `primary`, `secondary` | `none` | Select the style. |
-| `color` | `primary`, `secondary` | Omitted | Colour override. A primary or secondary style takes precedence. |
-| `shadow` | `theme`, `none`, `subtle`, `elevated` | `theme` | Select the shadow. |
+| `style` | `none`, `outline`, `shaded`, `primary`, `secondary` | `none` | Changes the PDF export only; Studio warns on other exports. |
+| `color` | `primary`, `secondary` | Omitted | No effect; Studio warns on export. |
+| `shadow` | `theme`, `none`, `subtle`, `elevated` | `theme` | No effect; Studio warns on export. |
 | `columns` | integer, at least 2, at most 4 | Omitted | Authored grid column count. Other counts are refused and the diagnostic names the line. |
 | `media` | `inset`, `flush` | Omitted | Select the media. |
 | `advance` | number, at least 0 | Omitted | Seconds between cards in a learner-started playthrough with `layout=slides` and at least two cards. Zero disables the playthrough. |
@@ -133,6 +133,8 @@ Recall cards keep the prompt visible. "I have my answer" reveals the answer belo
 | `headings` | `true`, `false` | Omitted | Show card headings. |
 
 `advance=N` never starts on load and never loops. In Pages and slides without playable narration, "Play cards" starts from the current card, or the first card when the last is showing. "Pause cards", manual navigation, or reaching the last card stops the pass. The control changes its command name to "Pause cards" while playing. French uses "Lire les cartes" and "Mettre les cartes en pause".
+
+In the slides layout, arrow keys change the card when focus is on the card set or its controls. Left and Right follow the reading direction. Questions, text boxes, links and buttons inside a card, including "I have my answer", keep their own arrow keys.
 
 In a [module deck](module-deck.md), a slide with narration audio uses the narration controls instead. Cards turn every N seconds while narration plays and automatic advancement is enabled in More. Pausing narration or turning that setting off stops the cards. Resuming narration waits a fresh N seconds from the current card. Narration ending stops the pass. Narration cues targeting individual cards take precedence over `advance`. Word timings for a whole cards block highlight the Transcript and leave the playthrough active.
 

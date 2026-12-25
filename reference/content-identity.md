@@ -5,8 +5,8 @@ Opaque course, lesson, page, block and referenced-child UUIDs live in
 `.praxity/identity/`. A fingerprint describes content; it is not an entity ID.
 
 The pure `@praxity/content-identity` package owns the schema and matching rules,
-including the file schemas, canonical descriptors, operation mappings and undo
-interface. Hosts own file access and transaction durability.
+including the file schemas, canonical descriptors, operation mappings and inverse
+mappings. Hosts own file access and transaction durability.
 
 Identity schema 1 stores `course.json`, lesson heads named by lesson UUID, and
 immutable snapshots named by their canonical JSON SHA-256. Every snapshot has
@@ -14,6 +14,14 @@ the course namespace, lesson UUID, parent snapshot hashes, exact source hash,
 and node records. Nodes retain ownership, order, source spans, canonical content,
 fingerprints, revisions, status and lineage. Page records also preserve slugs and
 aliases. The learner-state owner may supply consumer revisions.
+
+Two pages can hold the same saved slug or alias. This happens when two branches
+each add a page with the same title and Git merges them, or when a page is added
+again after its first saved version was discarded. The store keeps both records,
+and both pages keep their IDs. Published file names come from current page titles,
+so they stay distinct. `praxity edit --page` refuses a slug that matches several
+pages and lists a `<lesson file>:<page>` selector for each. An explicit slug
+rename still refuses a slug or alias that another page holds.
 
 Each node may include `canonicalVersion: 2`; absence means the legacy descriptor.
 Course and head formats and snapshot schema remain at version 1. Parsers accept
@@ -47,8 +55,8 @@ See the [CLI workflow](../cli.md#initialize-content-identity).
 Reader projections without a separate source node are ordinary part records with
 `reader-role:*` types. These include page-title blocks, question stems, pair answers,
 generated rating levels and variables. Fill-blank projections use the blank node's
-identity. The host enables reader-role descriptors; matching, retirement and
-recorded undo remain in the identity owner.
+identity. The host enables reader-role descriptors; matching and
+retirement remain in the identity owner.
 
 Recorded modifications and moves keep IDs. Deliberate replacements and copies
 get fresh IDs. A split keeps its chosen survivor; a merge records absorbed IDs.
@@ -118,6 +126,41 @@ ordered, non-overlapping spans jointly cover at least 95% of the donor and
 reach its first and last 5%. Recorded operations supply explicit survivors.
 Whole unchanged descendants may retain their own exact identities.
 
+A saved page, block or part found under another owner is a copy or a move. It is
+a move when its saved place is vacant. If its saved owner is still in the course
+and holds a new or changed node of the same kind and type, nothing proves which
+of the two is the original, so neither takes the saved ID and the ID counts as
+unmatched. For a block, the place searched is its whole saved page, and a
+block that stays on that page is exempt; for a page,
+its saved lesson; for a part, its direct owner. For paragraphs, headings, lists
+and list entries, the new or changed node competes only when its L with the saved
+text is at least `.50`. Pages may leave a lesson whose saved content is all gone
+from the file: no page or block there is identical to a saved one or has an L of
+at least `.80` with it. The result lists these IDs in `contested`, with both
+places. Recorded operations are exempt.
+
+A file name alone doesn't decide which lesson is which. For each saved lesson,
+count its front matter, page titles and blocks with text that appear unchanged in its own
+file, and in every other file that is new or has lost some of its own saved
+content. If another file holds as many or more, and at least one, the lesson ID
+counts as unmatched and is listed in `contested` when its own file still exists.
+A lesson whose file is byte-identical, or whose exact saved source is at another
+path while its own file is gone, is exempt. So are recorded operations.
+
+This rule has limits:
+
+- Within one page, or for pages within one lesson, the unchanged text keeps the
+  ID, even when it is the copy. A duplicated page therefore takes the page and
+  question IDs when the first one is retitled.
+- The rival must match the relocated node's own type. If a copied container or
+  page has no rival because the original's container or heading was removed, it
+  takes its saved ID, and the unchanged blocks inside it follow.
+- If the original was deleted, or changed to another type of block, the unchanged
+  copy looks like a move and keeps the ID.
+- If a copied paragraph's original is reworded below L `.50`, the copy keeps the
+  ID, with its review comments and narration.
+- A course where a copy already took an ID cannot be detected.
+
 Reconciliation cannot distinguish an external replacement from a typo with
 identical bytes. Recorded replace/copy intent controls that decision. Rejected
 scores and split/merge suspects receive fresh identities; ambiguous duplicates
@@ -160,7 +203,9 @@ recommends keeping it or using a recorded canvas operation. Storage stays
 unchanged; there is no review link for a change absent from disk.
 
 The host supplies the complete lesson inventory. Cross-file block and page moves
-use the same course-wide matching rules. A unique unchanged file at a new path
+use the same course-wide matching rules. A page that moves to another lesson takes
+the retired records of its removed blocks with it, including list entries and
+other parts. A unique unchanged file at a new path
 keeps its lesson and entire ordered tree, including repeated nodes, slugs and
 aliases. Changed renames require conservative whole-lesson content evidence or
 unchanged metadata with a completely conserved descendant identity graph.
@@ -181,7 +226,14 @@ retired-ID reuse and source that omits or changes selected entities require
 resolution. Identity merge does not choose a branch to settle these conflicts.
 Lineage and historical aliases retain both sides' entries; the merged source
 supplies order, spans and subtree revisions. Retirement survives an unchanged
-branch, and restored content receives a new ID. Each merged lesson snapshot
+branch. If the merge retires a block or part that the base or a branch had active, and
+the merged source still has its exact content under the same parent as there, the merge
+reports a conflict instead of giving it a new ID. A new parent counts as the same if its
+own content and place match. When the merged identities include a
+deleted lesson, the place doesn't matter. Other restored content receives a new ID. A
+deleted lesson keeps its record after the merge. If a current lesson has its file
+name, the record's path becomes `retired-<lesson-id>.prax`, as in initialization.
+Each merged lesson snapshot
 records both branch head hashes as parents.
 
 `praxity identity merge [<course>]` reads committed identities at the common git

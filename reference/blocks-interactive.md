@@ -8,6 +8,8 @@ Let learners check off tasks. See the [example](../examples/full-featured.prax).
 
 The subject is an optional title. Write at least one `- [ ] Task` line. Use `- [x] Task` for an authored checked state.
 
+Studio saves the learner's ticks with their progress and doesn't report them to the LMS as an answer.
+
 [Shared block settings](blocks.md#shared-block-settings) apply.
 
 | Setting | Values | Default | Purpose |
@@ -37,7 +39,7 @@ Write the task as the required opening-line subject. Add one nonempty `model:` b
 
 The task, model, labels, hints and evidence are literal plain text. Markdown, HTML, variables, doodles and glossary syntax are not interpreted. A backslash before ASCII punctuation escapes it, so `\*` gives `*`. Other backslashes stay, so `\d+` and `a\b` keep theirs. Indent continuation lines two spaces to keep line breaks, including another paragraph after a blank line.
 
-Authored self-check fields have inclusive maxima: task 400; model 1,500; each criterion label 120; each hint (`missed:`) and non-null evidence 1,500. Counts use decoded Unicode code points, after escape decoding and continuation/CRLF handling. An astral character counts once; combining marks count separately. Spaces and line breaks count. Studio refuses overflow without trimming, truncating or normalizing authored text; Studio reports the refusal on the self-check's opening line without quoting hidden content.
+Authored self-check fields have inclusive maxima: task 400; model 1,500; each criterion label 120; each hint (`missed:`) and non-null evidence 1,500. Counts use decoded Unicode code points, after escape decoding and continuation/CRLF handling. An astral character counts once; combining marks count separately. Spaces and line breaks count. Studio refuses overflow without trimming, truncating or normalizing authored text; Studio names the field and its limit on that field's own line, without quoting hidden content.
 
 These limits apply only to authored text. Learner answers and the number of criteria have no length or count limit. Drafts keep the learner's complete answer.
 
@@ -57,7 +59,7 @@ If SCORM 1.2 saved progress can't be read, Studio leaves it untouched and shows 
 
 Ticks express the learner's judgment; they do not give a score or establish correctness. Ordinary `free-response` keeps its existing behaviour.
 
-Self-checks never contribute to course pass marks, scored assessment lists or required knowledge checks. Logic predicates requesting correctness or a score are source-located errors, including in visibility settings and across lessons. `isAttempted` and `isCompleted` count only the learner's latest Show feedback. While saved progress is loading or can't be read, gates that depend on them stay closed.
+Self-checks never contribute to course pass marks, scored assessment lists or required knowledge checks. A condition that reads correctness or a score from a self-check stops the export with `unknown-block-field`, including in visibility settings and across lessons. `isAttempted` and `isCompleted` count only the learner's latest Show feedback. While saved progress is loading or can't be read, gates that depend on them stay closed.
 
 Unknown or duplicate settings, `deckGate=pass`, scoring, points, attempt limits, shuffle, correct/incorrect feedback, download and scenario settings are errors. Assessment groups cannot contain this block. Nested blocks, free prose, item settings, repeated named parts and a model after the first item are errors. Diagnostics identify the source line. No email context fields are supported. No Turn into targets or group wrapping are declared.
 
@@ -86,7 +88,7 @@ Start each criterion with `:: Label`. The label is required plain text. The next
 
 Practise finding key ideas or evidence in a passage. See the [example](../examples/highlight/en.prax).
 
-Highlight is optional practice. It publishes with limited support in preview, HTML, SCORM 1.2/2004, xAPI and module decks. Author it in grammar 4 source. Marks and Check results stay in page memory, reset on reload and never contribute to reporting, scores or completion. Browser Print / Save as PDF prints the authored passage followed by the complete Answer. Native PDF export refuses any course that contains highlight practice, hidden or nested included, and answer-sheet exports too. Block narration is unavailable. Canvas Read runs the learner activity; Canvas Edit shows the plain passage and collapsed native Answer, with no learner controls, memory notice or highlight text editing.
+Highlight is optional practice. It publishes with limited support in preview, HTML, SCORM 1.2/2004, xAPI and module decks. Author it in grammar 4 source. Marks and Check results stay in page memory, reset on reload and never contribute to scores or completion. Only a `runtime` course reports them: there, Check sends the marked passages, and a notice above Check tells the learner. Browser Print / Save as PDF prints the authored passage followed by the complete Answer. Native PDF export refuses any course that contains highlight practice, hidden or nested included, and answer-sheet exports too. Block narration is unavailable. Read preview runs the learner activity. Inspection shows the plain passage and collapsed native Answer, with no learner controls or memory notice. Edit highlight in source with `praxity edit`; it has no rendered text fields.
 
 Without JavaScript, the passage and Answer stay readable. If the highlight script fails to load, a notice in the learner's language says marking is unavailable.
 
@@ -239,6 +241,8 @@ Missing title/question gives `missing-subject`; overflow gives `practice-title-t
 Collect a drawn or typed acknowledgement. See the [example](../examples/patterns/multicol-signature.prax).
 
 The subject is the required label. The sublabel is optional. Mode selects the initial draw or type method; both methods remain available.
+
+Studio doesn't report signatures to the LMS as an answer, so don't rely on one as a record that someone signed. A typed name is saved with the learner's progress. A drawing is not saved.
 
 [Shared block settings](blocks.md#shared-block-settings) apply.
 

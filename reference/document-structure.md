@@ -31,7 +31,7 @@ design:
 | Key | Meaning |
 |---|---|
 | title | Lesson title. Set it for navigation. The reader accepts files without frontmatter. |
-| lang | Lesson language, such as en or fr. Overrides course locale, then workspace defaultLocale; the fallback is en. |
+| lang | Lesson language code, such as en, fr or fr-CA, in upper or lower case. Overrides course locale, then workspace defaultLocale; the fallback is en. |
 | kicker | Group label, such as Module 1. Renders above the lesson's first page heading. `{hideTitle}` on that page also hides this line from the page content. Omit for no label. |
 | time | Free text describing how long the lesson takes. Renders below the lesson's first page heading. `{hideTitle}` on that page also hides this line from the page content. Omit for no time line. |
 | design | Presentation overrides. See [frontmatter design](frontmatter-design.md). |
@@ -44,9 +44,11 @@ Write `kicker` and `time` as YAML strings in the lesson's language. Numbers, boo
 
 Write time as a phrase that makes sense read aloud, such as "About 12 minutes, including the lab" or "Environ 12 minutes". Avoid abbreviations and symbols such as `~`; screen readers read them literally.
 
+If you hide the lesson's first page with `{hide=true}`, both lines and the lesson's variables move to the first page that learners see.
+
 Both lines use the theme's muted text colour. Accent and ink slide backgrounds use a contrasting foreground instead. Text wraps within the page; neither line uses opacity to reduce contrast.
 
-The single-lesson sidebar also keeps the lesson kicker above its lesson title as a navigation label. It uses the authored `time` instead of a computed duration unless an explicit course duration is supplied.
+The single-lesson sidebar also keeps the lesson kicker above its lesson title as a navigation label. It uses the authored `time` instead of a computed duration unless an explicit course duration is supplied. In a course with several lessons, the sidebar shows an estimate computed from the content, but only while no lesson sets `time`.
 
 ## Pages and navigation
 
@@ -122,7 +124,7 @@ Use Markdown paragraphs, lists, pipe tables, block quotes, code fences and `$$` 
 
 A list starts with `- ` or `1. `. A numbered list starts at its first authored number; later numbers do not change its sequence. Indent continuation lines to the item's text column, two spaces after `- `, three after `1. `, four after `10. `. Blank lines keep a list going. An unindented non-item line ends it.
 
-Code fences open with at least three backticks and close with at least that many. Code, math and block-quote contents shield structural line shapes. Prefix a structural line with a backslash to make it literal. See [inline escapes](inline-formatting.md#escaping).
+Code fences open with at least three backticks and close with at least that many. Code, math and block-quote contents shield structural line shapes. Prefix a structural line with a backslash to make it literal. See [inline escapes](inline-formatting.md#escaping). In a list item, a note or a `::: quote`, long lines wrap. On the page itself and in cards, columns, tabs and accordions, the code block scrolls sideways in its own box, which learners can reach with the keyboard.
 
 ## Named page styles and corner artwork
 
@@ -143,7 +145,7 @@ The image is omitted in dark mode, forced colours and print. Keep local artwork 
 
 ## Errors
 
-Grammar 3 declarations are refused with the archived converter command. This includes `as:`, `close:`, titled `---` page breaks, `--` section breaks, `var:`, `when:`, standalone `if:`, `card: back`, bare media paths or media URLs, and legacy `firstPage` metadata. Whitespace after the colon is optional. Code fences, inline code, math, quotes and escaped lines shield examples. Body markers in frontmatter are metadata. The `if:` part inside a grammar 4 rule remains valid. Convert a legacy course with the command the refusal message prints.
+Grammar 3 declarations are refused. This includes `as:`, `close:`, titled `---` page breaks, `--` section breaks, `var:`, `when:`, standalone `if:`, `card: back`, bare media paths or media URLs, and legacy `firstPage` metadata. Whitespace after the colon is optional. Code fences, inline code, math, quotes and escaped lines shield examples. Body markers in frontmatter are metadata. The `if:` part inside a grammar 4 rule remains valid. To open or export a grammar 3 course, use the version of Studio it was made with.
 
 Diagnostics identify a source line and column. Invalid drafts retain their text for correction. Unknown settings do not become resolved settings. Orphan closers and items remain recovery text. A page boundary or end of file reports unclosed blocks. Fix errors before export.
 

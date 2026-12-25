@@ -2,7 +2,7 @@
 
 This reference covers the grammar-4 registry. The host supplies source,
 identity and hash dependencies. The registry plans edits in memory. The host
-owns source and sidecar writes, revision rebasing and history application.
+owns source and sidecar writes and revision rebasing.
 
 The [CLI](../cli.md#edit-source-nodes) resolves `--page lesson.prax:2 --block 1`
 to a source target before calling the registry. Page numbers belong to each lesson
@@ -64,7 +64,6 @@ snapshots with the source edits. Unchanged surrounding nodes carry separate
 | `setPageTitle` | One page | `title`, one nonempty inline line |
 | `mergePage` | One page with a previous page in the lesson | None |
 | `deletePage` | Pages and all their content | None |
-| `applyInverse` | No targets | `operation`, a recorded successful registry result |
 
 `setText` accepts the existing `subject`, `value`, `text`, `answer`, `alt`,
 `source` or `speaker` field. Its text is raw inline source. Headings and page
@@ -74,28 +73,28 @@ same structural nodes. Their final line ending, list marker and indentation stay
 outside the field. Existing wrap terminators survive normalized LF input,
 including mixed endings. Empty text, paragraph splits, new headings, directives
 or lists refuse. Parent entries expose only their own text range; children stay
-intact, outside the field in both the canvas and ordinary operations. Pasted bullet
+intact, outside the selected field in rendered and ordinary operations. Pasted bullet
 markers refuse. A leading numeric prefix such as `2026. ` stays inline text after
-the item's marker; later lines cannot introduce list items. The canvas excludes fill-blank sentences,
+the item's marker; later lines cannot introduce list items. Rendered-field editing excludes fill-blank sentences,
 whose scored blanks remain available through ordinary operations. Surviving
 wraps retain their terminator at the same text boundary when wraps are added or
 deleted; new wraps use the field's existing ending, then the file's, then LF.
 Choice option `text` and authored feedback part `value` share this validation.
 Label edits preserve answer markers, option IDs, response settings and feedback. Pasting an
 answer marker or another option refuses. Shared or promoted feedback edits its
-authored source part; generated defaults have no editable source field. Canvas edits
+authored source part; generated defaults have no editable source field. Rendered-field edits
 cannot turn generic question feedback into a legacy timing word; option feedback
 treats these words as literal prose. Ordinary `setText` still fills empty authored
-parts and edits question feedback timing values. Empty parts have no canvas field.
+parts and edits question feedback timing values. Empty parts have no rendered field.
 Wrapped labels and feedback preserve their existing line endings. Feedback retains
 its parsed continuation structure: adding its first continuation or removing its
 last continuation refuses with `unsupported-syntax`. These rules also apply to
 ordinary `setText` of a named `caption:` part, in every block that owns one.
 An exact empty string still clears a caption through ordinary operations;
 whitespace-only text refuses with `empty-text`, and leading spaces refuse
-with `unsupported-syntax`. Canvas captions cannot be cleared.
+with `unsupported-syntax`. Rendered captions cannot be cleared.
 These validation rules also apply to the
-canvas text API. Author-input refusals are `empty-text`,
+rendered-field API used by `praxity edit --rendered`. Author-input refusals are `empty-text`,
 `line-break`, `unsupported-syntax`, `list-marker` and `settings`; unavailable
 fields return `not-allowed`.
 For page titles and headings, `setText` removes spaces and tabs at the start and
@@ -141,8 +140,8 @@ an existing defined term, refuse with `ambiguous`.
 
 The result uses `modify` intent and content-identity's fates. Its count names
 planned inline tokens. Focus stays on the first requested member, including when
-its definer is in another file. One guarded `applyInverse` restores every file,
-identity and authored byte; its inverse permits exact redo.
+its definer is in another file. The returned inverse edits cover every changed
+file, identity and authored byte.
 
 An item target places `addItem` before or after that item. A container target
 places it at the beginning or end of its items. The default is `after`.
@@ -178,7 +177,8 @@ and inverse as the move or deletion. Move evidence keeps the moved subtree; a
 separate `modify` evidence record retires the removed wrappers.
 
 `wrapIn` accepts only targets declared in the schema's `WRAP_IN` matrix and
-checks the target's child constraints. Item wrappers place each selected block
+checks the target's child constraints. A table with no title, caption, other
+named part or `chart` can also go in a note. Item wrappers place each selected block
 in its own item with a numbered title. A group needs at least one assessment.
 Members and their descendants keep their IDs; wrappers and items get new IDs.
 `unwrap: true` removes the wrapper and its item delimiters, retaining child order,
@@ -202,6 +202,13 @@ A divider can turn into a page only at page level and with a nonempty one-line
 title. The divider's ID becomes the new page ID. Following blocks keep their
 bytes and IDs under the new page; existing page titles remain unchanged.
 
+An operation that would put a block inside one that can't publish it returns
+`not-allowed`. Examples are wrapping a checklist in a note, or turning an accordion
+that holds a question into text. The refusal's `reason` holds the diagnostic code
+and arguments of the [nesting error](blocks.md#blocks-inside-other-blocks). Other
+mistakes, such as inserting a second table in a `table` block, are applied, and
+Studio then reports an error in the lesson.
+
 `mergeBlocks` joins adjacent plain paragraphs in document order. Code, math,
 quotes, lists, dividers and containers cannot join this way. The earlier ID is
 the `survivor`; later IDs are `absorbed` into it. Focus returns to the survivor's
@@ -211,23 +218,18 @@ standalone block. When both blocks have a closer, the saved closer's exact
 spelling stays in place. Unchanged surrounding nodes use separate `modify`
 evidence. Each operation returns exact inverse bytes, IDs and guards.
 
-## Studio service
+## Operation service
 
-Studio's browser RPC accepts this request directly through `operationApply`
-and `operationResolve`. Resolve plans without writing. Apply returns the public
-operation result, a session `historyId`, and a `writeResult` acknowledgement.
+`praxity edit`, including `--rendered`, uses the shared operation service.
+Studio's Read preview no longer exposes `operationApply`, `operationResolve`
+or `historyApply` browser RPCs, following the 2026-11-22 editor retirement.
+No operation undoes a saved edit, and `applyInverse` refuses with `not-allowed`.
+The shared service still plans, applies and guards source operations for CLI callers.
 Every node target must supply `expectedText`. A stale request rebases by UUID
 only when the current owned slice matches that text. Without an ID, the
 fingerprint must identify exactly one node; a path never resolves a duplicate.
 Every lesson changed by the operation must have a client file base, including
 an indirectly selected glossary definer.
-
-`historyApply` takes `{transactionId, historyId, direction: "undo" | "redo"}`.
-The server holds the inverse and verifies its guards in the current revision.
-Clients cannot submit inverse records. History lasts for the session.
-The first service slice refuses clipboard operations until their persistence
-adapter lands. It also refuses stale insertion boundaries and inline token
-offsets, plus manifest and course targets. These refusals write no authored files.
 
 Hosts using I4 pass `readerRoles: true` in the registry context. Other callers
 may omit it to infer reader roles from prior identity snapshots. This flag also
@@ -269,7 +271,7 @@ identities and insertion boundaries.
 
 Recorded `duplicateBlocks` keeps the original and allocates each copied ID.
 External ambiguous duplicates keep provisional IDs and remain unresolved through
-later edits and undo. Unchanged source placements cannot resolve that ambiguity.
+later edits. Unchanged source placements cannot resolve that ambiguity.
 
 Structural operations also own the item and container delimiters they remove
 or add. Contiguous edits combine before inverse generation so restoring adjacent
@@ -315,17 +317,14 @@ must remain adjacent siblings under their parent. Studio requires the current
 file revision for insertion boundaries and never treats runtime display IDs
 as write authority.
 Title changes retain the page ID and persistent slug, adding a unique title alias.
-Identity owns slug allocation and reserves historical slugs and aliases. Page moves
+Identity owns slug allocation. An explicit slug rename refuses historical slugs and
+aliases of other pages; loading a store accepts slugs that pages share. Page moves
 retain every subtree ID, slug and alias. Merge removes the selected title, absorbs
 its page ID into the previous page and keeps all blocks in order with their IDs.
 It adds a blank separator when deleting the title would join adjacent paragraphs.
 Delete retires the page and its subtree. The first page cannot merge backward.
 
 A successful result also carries `history`, containing original identity and
-clipboard state, source snapshots and logical focus. `applyInverse` takes that
-recorded result and current file bases, validates every guard, and computes source
-edits from current ID anchors. Changed guarded slices or clipboard state refuse
-all files. Unrelated edits and earlier page insertions may shift the offsets.
-Inverse mappings restore cut status, page aliases, lineage and consumer metadata.
-The returned inverse provides redo with the same checks. Hosts keep and apply
-history entries; the registry returns only an in-memory plan.
+clipboard state, source snapshots and logical focus. Its `inverse` records the
+edits, identity mapping and guards that describe the original bytes. The registry
+returns only an in-memory plan and has no operation that applies an inverse.
